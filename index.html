@@ -573,6 +573,21 @@ svg { display: block; }
 .nav-level:first-of-type{margin-top:6px}
 @media(max-width:560px){.col .barv{width:40px}.gridviz .cell{width:44px;height:44px}.stage .viz-wrap{min-height:260px}}
 
+
+.abc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.abc-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow)}
+.abc-card .no{font-size:11px;letter-spacing:.12em;color:var(--accent-ink);font-weight:700}
+.abc-card h3{font-family:var(--serif);margin:6px 0 4px;font-size:20px}
+.abc-card p{color:var(--ink-2);font-size:14px;margin:0 0 12px}
+.abc-stage{background:var(--stage);border:1px dashed var(--line);border-radius:12px;min-height:92px;display:flex;align-items:center;justify-content:center;gap:8px;padding:14px;flex-wrap:wrap;text-align:center}
+.abc-box{border:2px solid var(--accent);border-radius:10px;padding:8px 12px;font-family:var(--mono);font-weight:700;background:var(--accent-soft);animation:abcPulse 1.6s ease-in-out infinite}
+.abc-step{border:1px solid var(--line);border-radius:999px;padding:6px 10px;font-size:13px;background:var(--card);animation:abcPulse 2s ease-in-out infinite}
+.abc-step:nth-child(2){animation-delay:.4s}.abc-step:nth-child(3){animation-delay:.8s}
+@keyframes abcPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.abc-try{margin-top:12px;border-top:1px solid var(--line-soft);padding-top:12px}
+.abc-try b{font-size:13px}.abc-try .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.abc-try input{width:90px;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg-soft);color:var(--ink);font:inherit}
+.abc-out{font-family:var(--mono);font-size:14px;margin-top:8px;color:var(--accent-ink);font-weight:700;min-height:22px}
 </style>
 </head>
 <body>
@@ -1351,9 +1366,9 @@ function renderHome() {
   const first = allLessons.find((l) => !done[l.id]) || allLessons[0];
   let h = '<div class="shell">' + topbarHTML(false) + '<main class="home">';
   h += '<section class="hero"><div>'
-    + '<span class="eyebrow">' + totalLessons + ' lessons · Roman Urdu · account nahi chahiye</span>'
-    + '<h1>Algorithm jo tum <em>dekh</em> bhi sakte ho, aur <em>khud chala</em> bhi sakte ho.</h1>'
-    + '<p>Har lesson ek chhota qadam, hilti hui diagram ke saath, Roman Urdu samjhaya hua. Bilkul basic se ungli pakad kar — Beginner, Standard, Expert, phir Pro. Aur jab samajh aa jaye, Algo Arena mein timer ke saath khud ko aazmao.</p>'
+    + '<span class="eyebrow">Programming seekhne walon ke liye · ' + totalLessons + ' lessons · Roman Urdu · account nahi chahiye</span>'
+    + '<h1>Programming seekhna hai? Yahan <em>khel khel mein</em> seekho ge.</h1>'
+    + '<p><b>Algorithm darne wala lafz nahi hai</b> — matlab sirf qadam ba qadam tareeqa, jaise chai banane ki tarteeb. Yahan wohi tareeqa tum dekh bhi sakte ho aur khud chala bhi sakte ho. Bilkul basic se ungli pakad kar — pehle Programming ki ABC, phir Beginner, Standard, Expert, phir Pro. Aur jab samajh aa jaye, Algo Arena mein timer ke saath khud ko aazmao.</p>'
     + '<div class="hero-actions"><button class="btn primary" id="startBtn">' + (n ? 'Wahin se aage · ' + esc(first.title) : 'Pehle lesson se shuru karo') + ' ' + I.right + '</button>'
     + '<button class="btn" id="arenaHeroBtn">Algo Arena khelo</button></div>'
     + '<div class="mini-stats"><div><b>4</b><span>levels</span></div><div><b>' + totalChapters + '</b><span>chapters</span></div>'
@@ -1361,6 +1376,15 @@ function renderHome() {
     + '</div>'
     + '<div class="hero-stage"><div class="stage"><div class="viz-wrap">' + renderViz('bars:5,2,8,1,4|hi:1,2|good:4') + '</div>'
     + '<div class="caption">Bubble Sort — bara number aakhir tak</div></div></div>'
+    + '</section>';
+
+
+  h += '<div class="section-head" id="abc"><h2>Programming ki ABC</h2><span>Bilkul starting · pehle ye, phir Beginner</span></div>';
+  h += '<section class="abc-grid">'
+    + '<div class="abc-card"><span class="no">A · LOGIC</span><h3>Logic — Qadam ba Qadam</h3><p>Computer andaza nahi lagata. Masle ko chhote saaf qadmon mein toro, sahi tarteeb mein — yehi algorithm hai.</p><div class="abc-stage"><span class="abc-step">1 Paani ubalo</span><span>→</span><span class="abc-step">2 Patti daalo</span><span>→</span><span class="abc-step">3 Chai tayyar</span></div><div class="abc-try"><b>Khud Karo:</b> sahi tarteeb chuno<div class="row"><button class="btn" data-abc-logic="galat">Doodh pehle</button><button class="btn" data-abc-logic="sahi">Paani pehle</button></div><div class="abc-out" id="abcLogicOut"></div></div></div>'
+    + '<div class="abc-card"><span class="no">B · VARIABLE</span><h3>Variable — Naam Wala Dabba</h3><p>Dabbe ka naam pakka, andar ki value badal sakti hai. score = 10, phir score = score + 5.</p><div class="abc-stage"><span class="abc-box" id="abcScoreBox">score = 10</span></div><div class="abc-try"><b>Khud Karo:</b> number likho, dabbe mein rakho<div class="row"><input id="abcVarIn" type="number" value="25" aria-label="Score value"><button class="btn primary" id="abcVarBtn">Dabbe mein rakho</button></div><div class="abc-out" id="abcVarOut"></div></div></div>'
+    + '<div class="abc-card"><span class="no">C · CONDITION</span><h3>Condition — If / Else Faisla</h3><p>Shart sach hai to ek rasta, jhooti hai to doosra. marks &gt;= 40 to Pass, warna Dobara Koshish.</p><div class="abc-stage"><span class="abc-box" id="abcCondBox">marks &gt;= 40 ?</span></div><div class="abc-try"><b>Khud Karo:</b> apne marks likho<div class="row"><input id="abcMarksIn" type="number" value="72" aria-label="Marks"><button class="btn primary" id="abcCondBtn">Faisla dekho</button></div><div class="abc-out" id="abcCondOut"></div></div></div>'
+    + '<div class="abc-card"><span class="no">D · LOOP</span><h3>Loop — Baar Baar Wahi Kaam</h3><p>Ek dafa likho, jitni dafa chaho chalao — bas rukne ki shart lazmi hai, warna infinite loop.</p><div class="abc-stage"><span class="abc-box" id="abcLoopBox">i = 1</span><span class="abc-step" id="abcLoopPrint">Assalamualaikum</span></div><div class="abc-try"><b>Khud Karo:</b> kitni dafa print karna hai?<div class="row"><input id="abcLoopIn" type="number" value="5" min="1" max="20" aria-label="Loop count"><button class="btn primary" id="abcLoopBtn">Loop chalao</button></div><div class="abc-out" id="abcLoopOut"></div></div></div>'
     + '</section>';
 
   h += '<div class="section-head"><h2>Chaar levels</h2><span>Beginner se Pro tak · tarteeb se chalo</span></div>';
@@ -1400,6 +1424,11 @@ function renderHome() {
     + '<span>Login nahi — progress isi phone/browser mein save hoti hai</span></footer></div>';
   app.innerHTML = h;
   bindChrome();
+
+  app.querySelectorAll('[data-abc-logic]').forEach((b)=>{b.onclick=()=>{document.getElementById('abcLogicOut').textContent=b.dataset.abcLogic==='sahi'?'Sahi! Pehle paani, phir patti — tarteeb hi logic hai.':'Galat tarteeb — pehle paani ubalna parega.';};});
+  const vb=document.getElementById('abcVarBtn'); if(vb) vb.onclick=()=>{const v=document.getElementById('abcVarIn').value||'0';document.getElementById('abcScoreBox').textContent='score = '+v;document.getElementById('abcVarOut').textContent='Dabbe mein ab '+v+' hai. Naam wahi: score.';};
+  const cb=document.getElementById('abcCondBtn'); if(cb) cb.onclick=()=>{const m=+document.getElementById('abcMarksIn').value||0;const ok=m>=40;document.getElementById('abcCondBox').textContent='marks = '+m+' → '+(ok?'PASS':'DOBARA KOSHISH');document.getElementById('abcCondOut').textContent=ok?'Shart sach — Pass wala rasta.':'Shart jhooti — else wala rasta.';};
+  const lb=document.getElementById('abcLoopBtn'); if(lb) lb.onclick=()=>{let n=Math.min(20,Math.max(1,+document.getElementById('abcLoopIn').value||1));let i=1;const box=document.getElementById('abcLoopBox'),out=document.getElementById('abcLoopOut');out.textContent='';const t=setInterval(()=>{box.textContent='i = '+i;out.textContent='Print hua '+i+' dafa';i++;if(i>n){clearInterval(t);box.textContent='i = '+(n+1)+' · ruk gaya';out.textContent='Loop '+n+' dafa chala, phir shart khatam — ruk gaya.';}},450);};
   document.getElementById('startBtn').onclick = () => openLesson(first.id);
   document.getElementById('arenaHeroBtn').onclick = renderArena;
   app.querySelectorAll('[data-level]').forEach((b) => { b.onclick = () => { curLevel = LEVELS.find((l) => l.id === b.dataset.level); renderHome(); }; });
