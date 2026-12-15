@@ -1,0 +1,1613 @@
+<!doctype html>
+<html lang="ur">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Visual Algo Lab · Algorithms, dekh kar aur khud kar ke seekho</title>
+<meta name="description" content="Visual Algo Lab — data structures aur algorithms Roman Urdu mein, hilti hui diagrams ke saath. 96 lessons, Beginner se Pro tak, aur Algo Arena ke 6 games. Login nahi chahiye." />
+<meta name="color-scheme" content="light dark" />
+<meta name="theme-color" content="#f7f4ee" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23d9604a'/%3E%3Cg fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M16 6.5 25 11l-9 4.5L7 11z' fill='%23fff'/%3E%3Cpath d='M7 16l9 4.5 9-4.5'/%3E%3Cpath d='M7 21l9 4.5 9-4.5'/%3E%3C/g%3E%3C/svg%3E" />
+<script>
+  (function () {
+    var t = null;
+    try { t = JSON.parse(localStorage.getItem('val:theme')); } catch (e) {}
+    if (t !== 'dark' && t !== 'light') t = 'light'; /* saaf safed default — Sehrish ka hukum */
+    document.documentElement.dataset.theme = t;
+    document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0e0f11' : '#f7f4ee';
+  })();
+</script>
+<style>
+/* ---------------------------------------------------------------
+   Visual Algo Lab — design tokens
+   --------------------------------------------------------------- */
+:root {
+  --bg: #f7f4ee;
+  --bg-soft: #fbf9f4;
+  --card: #fffdf8;
+  --stage: #fdfbf6;
+  --ink: #23211d;
+  --ink-2: #6d6659;
+  --ink-3: #948b7b;
+  --line: #e6dece;
+  --line-soft: #efe8da;
+  --accent: #d9604a;
+  --accent-soft: #f8e5df;
+  --accent-ink: #8f3524;
+  --good: #3f8a5c;
+  --dot: rgba(120, 100, 70, .16);
+  --edge: #b3a78f;
+  --shadow: 0 1px 2px rgba(70, 52, 24, .05), 0 10px 30px rgba(70, 52, 24, .07);
+  --radius: 16px;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+[data-theme="dark"] {
+  --bg: #0e0f11;
+  --bg-soft: #121418;
+  --card: #171a1f;
+  --stage: #131519;
+  --ink: #e9e6df;
+  --ink-2: #a29b8e;
+  --ink-3: #7c766b;
+  --line: #262a31;
+  --line-soft: #1e2228;
+  --accent: #e07a63;
+  --accent-soft: #2a1c18;
+  --accent-ink: #f3a08b;
+  --good: #6fbc8c;
+  --dot: rgba(220, 210, 190, .10);
+  --edge: #4b4a52;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .25), 0 14px 40px rgba(0, 0, 0, .35);
+}
+
+* { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  font-family: var(--sans);
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; }
+svg { display: block; }
+
+::selection { background: var(--accent-soft); }
+
+/* ---------------------------------------------------------------
+   Shell
+   --------------------------------------------------------------- */
+.shell { min-height: 100vh; display: flex; flex-direction: column; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  display: flex; align-items: center; gap: 12px;
+  height: 60px; padding: 0 20px;
+  background: color-mix(in srgb, var(--bg) 82%, transparent);
+  backdrop-filter: blur(12px) saturate(1.2);
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.brand {
+  display: flex; align-items: center; gap: 9px;
+  font-family: var(--serif); font-size: 19px; letter-spacing: -.01em;
+  font-weight: 600; white-space: nowrap;
+}
+.brand .mark { width: 22px; height: 22px; color: var(--accent); flex: none; }
+.brand small {
+  font-family: var(--sans); font-size: 11px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--ink-3); margin-left: 2px; font-weight: 600;
+}
+
+.top-spacer { flex: 1; }
+
+.icon-btn {
+  display: inline-grid; place-items: center;
+  width: 36px; height: 36px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card);
+  cursor: pointer; color: var(--ink-2);
+  transition: color .15s, border-color .15s, background .15s, transform .15s;
+}
+.icon-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+.icon-btn:active { transform: scale(.96); }
+
+.menu-btn { display: none; }
+
+.top-progress { display: flex; align-items: center; gap: 10px; font-size: 12.5px; color: var(--ink-2); }
+.top-progress .bar { width: 84px; height: 5px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.top-progress .bar i { display: block; height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s ease; }
+.top-progress b { color: var(--ink); font-weight: 650; }
+
+.shell-body { flex: 1; display: grid; grid-template-columns: 268px minmax(0, 1fr); }
+
+/* Mobile nav backdrop — must not take a grid column on desktop */
+.scrim { display: none; }
+
+/* ---------------------------------------------------------------
+   Sidebar
+   --------------------------------------------------------------- */
+.sidebar {
+  border-right: 1px solid var(--line-soft);
+  padding: 18px 12px 60px;
+  position: sticky; top: 60px;
+  height: calc(100vh - 60px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background: var(--bg);
+}
+
+.search {
+  position: relative; margin: 0 4px 16px;
+}
+.search input {
+  width: 100%; padding: 8px 10px 8px 32px;
+  font: inherit; font-size: 13.5px;
+  color: var(--ink); background: var(--card);
+  border: 1px solid var(--line); border-radius: 10px; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.search input::placeholder { color: var(--ink-3); }
+.search input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); width: 14px; height: 14px; color: var(--ink-3); }
+
+.nav-chapter { margin: 18px 6px 6px; display: flex; align-items: baseline; gap: 8px; }
+.nav-chapter .num {
+  font-family: var(--mono); font-size: 10.5px; color: var(--ink-3);
+  letter-spacing: .04em;
+}
+.nav-chapter .name {
+  font-size: 11px; font-weight: 700; letter-spacing: .13em;
+  text-transform: uppercase; color: var(--ink-3);
+}
+
+.nav-lesson {
+  display: flex; align-items: center; gap: 8px;
+  padding: 6px 9px; margin: 1px 2px;
+  border-radius: 8px; font-size: 13.8px; color: var(--ink-2);
+  border-left: 2px solid transparent;
+  transition: background .12s, color .12s;
+}
+.nav-lesson:hover { background: var(--line-soft); color: var(--ink); }
+.nav-lesson.active { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; border-left-color: var(--accent); }
+.nav-lesson .tick { width: 14px; height: 14px; flex: none; opacity: 0; color: var(--good); }
+.nav-lesson.done .tick { opacity: 1; }
+.nav-lesson.active .tick { color: var(--accent-ink); }
+.nav-lesson .n { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); margin-left: auto; }
+.nav-empty { padding: 14px 10px; font-size: 13px; color: var(--ink-3); }
+
+.side-foot { margin: 26px 8px 0; padding-top: 14px; border-top: 1px solid var(--line-soft); font-size: 11.5px; color: var(--ink-3); line-height: 1.5; }
+
+/* ---------------------------------------------------------------
+   Main / lesson
+   --------------------------------------------------------------- */
+.main { min-width: 0; padding: 0 0 80px; }
+
+.lesson { max-width: 1080px; margin: 0 auto; padding: 34px 32px 0; }
+
+.crumb {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
+  font-size: 11.5px; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--ink-3); font-weight: 650;
+}
+.crumb .sep { opacity: .5; }
+.crumb a:hover { color: var(--accent); }
+
+.lesson h1 {
+  font-family: var(--serif); font-weight: 600;
+  font-size: clamp(30px, 4.4vw, 44px);
+  line-height: 1.1; letter-spacing: -.018em;
+  margin: 10px 0 8px;
+}
+.lede { margin: 0; max-width: 62ch; font-size: 15.5px; color: var(--ink-2); }
+
+.stage {
+  position: relative; margin: 22px 0 0;
+  border: 1px solid var(--line); border-radius: 18px;
+  background:
+    radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 1.4px) 0 0 / 20px 20px,
+    var(--stage);
+  box-shadow: var(--shadow);
+  overflow: hidden;
+}
+.stage svg { width: 100%; height: clamp(300px, 46vh, 470px); }
+.stage .step-badge {
+  position: absolute; left: 14px; top: 14px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: .04em;
+  color: var(--ink-2); background: color-mix(in srgb, var(--card) 80%, transparent);
+  border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px;
+  backdrop-filter: blur(8px);
+}
+.stage .play-btn {
+  position: absolute; right: 12px; bottom: 12px;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 6px 12px; border-radius: 99px;
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid var(--line); font-size: 12.5px; color: var(--ink-2);
+  cursor: pointer; backdrop-filter: blur(8px);
+  transition: border-color .15s, color .15s;
+}
+.stage .play-btn:hover { color: var(--ink); border-color: var(--ink-3); }
+.stage .play-btn svg { width: 12px; height: 12px; }
+.stage .play-btn.on { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
+
+.lesson-grid {
+  display: grid; grid-template-columns: minmax(0, 1fr) 240px;
+  gap: 34px; margin-top: 26px; align-items: start;
+}
+
+.step-panel .kind {
+  display: inline-block; font-size: 10.5px; font-weight: 750;
+  letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent-ink); background: var(--accent-soft);
+  border-radius: 99px; padding: 3px 9px; margin-bottom: 10px;
+}
+.step-panel h2 {
+  font-family: var(--serif); font-weight: 600; letter-spacing: -.01em;
+  font-size: clamp(21px, 2.6vw, 26px); line-height: 1.2; margin: 0 0 10px;
+}
+.step-panel p { margin: 0 0 12px; font-size: 15.5px; color: var(--ink); }
+.step-panel p:last-child { margin-bottom: 0; }
+.step-panel strong { font-weight: 650; }
+.step-panel em { font-style: italic; }
+.step-panel code {
+  font-family: var(--mono); font-size: .88em;
+  background: var(--line-soft); border-radius: 5px; padding: 1px 5px;
+}
+
+.note {
+  margin-top: 16px; padding: 12px 14px;
+  border-left: 2px solid var(--accent);
+  background: var(--bg-soft); border-radius: 0 10px 10px 0;
+  font-size: 13.8px; color: var(--ink-2);
+}
+.note b { display: block; color: var(--ink); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 3px; }
+
+.facts {
+  border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+  padding: 14px 14px 10px;
+}
+.facts h3 {
+  margin: 0 0 8px; font-size: 10.5px; letter-spacing: .14em;
+  text-transform: uppercase; color: var(--ink-3); font-weight: 700;
+}
+.facts dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: 6px 10px; align-items: baseline; }
+.facts dt { font-size: 13px; color: var(--ink-2); }
+.facts dd { margin: 0; font-family: var(--mono); font-size: 12.5px; color: var(--ink); text-align: right; }
+.facts .hint { margin: 10px 0 2px; font-size: 11.5px; color: var(--ink-3); }
+
+.controls {
+  display: flex; align-items: center; gap: 14px;
+  margin-top: 26px; padding-top: 18px; border-top: 1px solid var(--line-soft);
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 16px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+  border: 1px solid var(--line); background: var(--card); color: var(--ink);
+  cursor: pointer; transition: border-color .15s, background .15s, transform .1s, opacity .15s;
+}
+.btn:hover { border-color: var(--ink-3); }
+.btn:active { transform: translateY(1px); }
+.btn[disabled] { opacity: .38; pointer-events: none; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { filter: brightness(1.05); }
+.btn svg { width: 13px; height: 13px; }
+
+.dots { display: flex; gap: 6px; margin: 0 auto; }
+.dots button {
+  width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px;
+  background: var(--line); cursor: pointer; transition: background .15s, width .2s;
+}
+.dots button:hover { background: var(--ink-3); }
+.dots button.on { background: var(--accent); width: 22px; }
+
+.lesson-foot {
+  margin-top: 46px; padding-top: 22px; border-top: 1px solid var(--line-soft);
+  display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.lesson-foot a {
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--card);
+  min-width: 180px; transition: border-color .15s;
+}
+.lesson-foot a:hover { border-color: var(--accent); }
+.lesson-foot .k { font-size: 10.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.lesson-foot .t { font-family: var(--serif); font-size: 17px; }
+.lesson-foot a.next { text-align: right; margin-left: auto; }
+
+/* ---------------------------------------------------------------
+   Home
+   --------------------------------------------------------------- */
+.home { max-width: 1120px; margin: 0 auto; padding: 40px 32px 80px; }
+
+.hero { display: grid; grid-template-columns: 1.02fr 1fr; gap: 40px; align-items: center; }
+.hero .eyebrow {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent-ink); background: var(--accent-soft);
+  border-radius: 99px; padding: 4px 11px;
+}
+.hero h1 {
+  font-family: var(--serif); font-weight: 600;
+  font-size: clamp(36px, 5.4vw, 58px); line-height: 1.03;
+  letter-spacing: -.025em; margin: 16px 0 14px;
+}
+.hero h1 em { font-style: italic; color: var(--accent); }
+.hero p { margin: 0 0 22px; max-width: 46ch; font-size: 16px; color: var(--ink-2); }
+.hero-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.hero .mini-stats { display: flex; gap: 22px; margin-top: 30px; }
+.hero .mini-stats div { display: flex; flex-direction: column; }
+.hero .mini-stats b { font-family: var(--serif); font-size: 24px; font-weight: 600; }
+.hero .mini-stats span { font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); }
+
+.hero-stage { position: relative; }
+.hero-stage .stage { margin: 0; }
+.hero-stage .caption {
+  position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: var(--ink-2);
+  background: color-mix(in srgb, var(--card) 85%, transparent);
+  border: 1px solid var(--line); border-radius: 99px; padding: 4px 10px;
+  backdrop-filter: blur(8px);
+}
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 64px 0 16px; }
+.section-head h2 { font-family: var(--serif); font-size: 26px; font-weight: 600; letter-spacing: -.015em; margin: 0; }
+.section-head span { font-size: 12.5px; color: var(--ink-3); }
+
+.chapter-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 14px; }
+.chapter-card {
+  display: flex; flex-direction: column; gap: 8px;
+  border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+  padding: 16px 16px 14px; transition: border-color .15s, transform .15s, box-shadow .15s;
+}
+.chapter-card:hover { border-color: var(--accent); transform: translateY(-2px); box-shadow: var(--shadow); }
+.chapter-card .top { display: flex; justify-content: space-between; align-items: baseline; }
+.chapter-card .no { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+.chapter-card .count { font-size: 11px; color: var(--ink-3); }
+.chapter-card h3 { font-family: var(--serif); font-size: 20px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
+.chapter-card p { margin: 0; font-size: 12.8px; color: var(--ink-2); line-height: 1.5; }
+.chapter-card .lessons { margin-top: 4px; font-size: 12px; color: var(--ink-3); line-height: 1.65; }
+.chapter-card .bar { height: 3px; border-radius: 9px; background: var(--line); margin-top: auto; overflow: hidden; }
+.chapter-card .bar i { display: block; height: 100%; background: var(--accent); }
+
+.footer {
+  max-width: 1120px; margin: 0 auto; padding: 26px 32px 40px;
+  display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  border-top: 1px solid var(--line-soft); font-size: 12px; color: var(--ink-3);
+}
+.footer a:hover { color: var(--accent); }
+
+/* ---------------------------------------------------------------
+   Motion
+   --------------------------------------------------------------- */
+@keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.lesson > * , .home > * { animation: rise .5s cubic-bezier(.2,.7,.3,1) both; }
+.lesson > *:nth-child(2), .home > *:nth-child(2) { animation-delay: .04s; }
+.lesson > *:nth-child(3), .home > *:nth-child(3) { animation-delay: .08s; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+.lesson-grid, .controls { animation: fadein .35s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------------------------------------------------------------
+   Responsive
+   --------------------------------------------------------------- */
+@media (max-width: 980px) {
+  .shell-body { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed; inset: 60px auto 0 0; z-index: 39;
+    width: 286px; height: calc(100vh - 60px);
+    transform: translateX(-100%); transition: transform .22s ease;
+    box-shadow: var(--shadow);
+  }
+  body.nav-open .sidebar { transform: none; }
+  body.nav-open .scrim { opacity: 1; pointer-events: auto; }
+  .scrim {
+    display: block;
+    position: fixed; inset: 60px 0 0; z-index: 38;
+    background: rgba(10, 8, 4, .32); opacity: 0; pointer-events: none;
+    transition: opacity .2s;
+  }
+  .menu-btn { display: inline-grid; }
+  .lesson { padding: 26px 20px 0; }
+  .home { padding: 28px 20px 60px; }
+  .hero { grid-template-columns: 1fr; gap: 26px; }
+  .hero-stage { order: 2; }
+  .lesson-grid { grid-template-columns: 1fr; gap: 20px; }
+}
+
+@media (max-width: 560px) {
+  .topbar { padding: 0 12px; gap: 8px; }
+  .brand { font-size: 17px; }
+  .brand small { display: none; }
+  .top-progress .bar { display: none; }
+  .stage svg { height: 340px; }
+  .controls { flex-wrap: wrap; }
+  .dots { order: 3; width: 100%; justify-content: center; margin-top: 6px; }
+  .lesson h1 { font-size: 30px; }
+  .section-head { margin-top: 44px; }
+  .footer { padding: 22px 20px 34px; }
+}
+
+/* Visual Algo Lab — Roman Urdu box + Khud Karo Game */
+.urdu-box{margin:16px 0 0;padding:14px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:0 12px 12px 0;background:var(--accent-soft)}
+.urdu-box b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent-ink);margin-bottom:4px}
+.urdu-box p{margin:0;font-size:15px}
+.game-link{padding:7px 12px;white-space:nowrap}
+.game .eyebrow{display:inline-flex;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);border-radius:99px;padding:4px 11px}
+.game-h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,5vw,52px);line-height:1.05;margin:16px 0 12px}
+.game-h1 em{font-style:italic;color:var(--accent)}
+.game-lede{max-width:58ch;color:var(--ink-2);font-size:16px;margin:0 0 22px}
+.game-score{display:flex;gap:26px;flex-wrap:wrap;margin-bottom:20px}
+.game-score div{display:flex;flex-direction:column}
+.game-score b{font-family:var(--serif);font-size:26px}
+.game-score span{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3)}
+.game-tabs{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.game-card{border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:var(--shadow);padding:22px}
+.game-card h2{font-family:var(--serif);margin:0 0 8px;font-size:24px}
+.game-card p{color:var(--ink-2);max-width:64ch}
+.bars{display:flex;align-items:flex-end;gap:10px;min-height:260px;padding:18px 6px 6px}
+.bar{flex:1;border:1px solid var(--line);border-radius:10px 10px 4px 4px;background:var(--accent-soft);cursor:pointer;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font-weight:700;font-size:17px;transition:transform .15s,background .15s}
+.bar:hover:not(:disabled){transform:translateY(-4px);border-color:var(--accent)}
+.bar.done{background:#dcefe2;color:#173a25;cursor:default}
+.bar:disabled{cursor:default;opacity:.85}
+.cells{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:8px;padding:14px 0 6px}
+.cell{padding:14px 0;border:1px solid var(--line);border-radius:10px;background:var(--bg-soft);font-weight:650;cursor:pointer;font-size:15px}
+.cell:hover:not(:disabled){border-color:var(--accent);background:var(--accent-soft)}
+.cell.out{opacity:.28}
+.cell.found{background:#dcefe2;border-color:var(--good);color:#173a25}
+.game-msg{min-height:26px;font-size:15px;color:var(--ink)!important}
+.game-msg.good{color:var(--good)!important;font-weight:600}
+.game-msg.bad{color:var(--accent-ink)!important}
+.game-meta{font-size:13px}
+.game-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.game-foot{margin-top:22px;font-size:14px}
+@media(max-width:560px){.game-link{display:none}.bars{gap:6px;min-height:220px}}
+
+
+/* ===== Merged content (96 lessons + Arena) kal wale pattern ke andar =====
+   Tokens, topbar, sidebar, hero, stage, cards sab kal wale styles.css se.
+   Ye sirf woh hisse hain jo kal wale mein thay hi nahi: level cards,
+   lesson rows, diagram viz, quiz aur Arena — wohi rang, wohi shaklein. */
+
+.level-card{text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.level-card.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset,var(--shadow)}
+.level-card .urdu-tag{font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:var(--accent-ink)}
+.chapter-card .lesson-row{display:flex;align-items:baseline;gap:8px;padding:5px 7px;margin:0 -7px;border-radius:7px;font-size:13.5px;color:var(--ink-2)}
+.chapter-card .lesson-row:hover{background:var(--line-soft);color:var(--ink)}
+.chapter-card .lesson-row .n{font-family:var(--mono);font-size:10.5px;color:var(--ink-3)}
+.chapter-card .lesson-row .meta{margin-left:auto;font-size:11px;color:var(--ink-3);white-space:nowrap}
+.chapter-card .lesson-row .tick{color:var(--good);font-weight:700}
+.arena-card{text-align:left;cursor:pointer;font:inherit;color:inherit;width:100%}
+.arena-card .stars{color:var(--accent);letter-spacing:2px;font-size:15px}
+
+/* stage ke andar diagram (merged viz, kal wale rang) */
+.stage .viz-wrap{padding:44px 18px 30px;min-height:300px;display:flex;flex-direction:column;justify-content:center}
+.hero-stage .viz-wrap{padding:34px 18px 44px;min-height:320px}
+.viz{display:flex;align-items:flex-end;justify-content:center;gap:12px;min-height:190px}
+.col{display:flex;flex-direction:column;align-items:center;gap:6px}
+.col .barv{width:54px;border:1px solid var(--line);border-radius:10px 10px 4px 4px;background:var(--bg-soft);display:flex;align-items:flex-start;justify-content:center;padding-top:7px;font-weight:700;font-size:16px;transition:height .45s,background .3s,border-color .3s;min-height:36px}
+.col.hi .barv{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.col.good .barv{background:#dcefe2;border-color:var(--good);color:#173a25}
+.col.bad .barv{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.col.dim{opacity:.35}
+.col .idx{color:var(--ink-3);font-size:12px;font-family:var(--mono)}
+.col .ptr{color:var(--accent-ink);font-size:12px;font-weight:700;height:16px}
+.boxes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;align-items:center;min-height:190px}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:13px;padding:14px 16px;text-align:center;min-width:86px;transition:.3s}
+.box small{display:block;color:var(--ink-3);font-size:11px;text-transform:uppercase;letter-spacing:.08em}
+.box b{font-size:20px;font-weight:650}
+.box.hi{border-color:var(--accent);background:var(--accent-soft);transform:translateY(-6px);box-shadow:var(--shadow)}
+.box.good{border-color:var(--good);background:#dcefe2}
+.box.bad{border-color:var(--accent);background:var(--accent-soft)}
+.box.dim{opacity:.4}
+.arrow{color:var(--ink-3);font-size:19px;font-weight:700}
+.stackwrap{display:flex;flex-direction:column-reverse;align-items:center;gap:6px;min-height:190px;justify-content:flex-start}
+.stackitem{width:160px;text-align:center;background:var(--bg-soft);border:1px solid var(--line);border-radius:9px;padding:9px;font-weight:650}
+.stackitem.hi{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.stackitem.good{background:#dcefe2;border-color:var(--good)}
+.stackbase{width:190px;height:8px;background:var(--line);border-radius:99px}
+.queuewrap{display:flex;gap:8px;justify-content:center;align-items:center;min-height:190px;flex-wrap:wrap}
+.qitem{min-width:66px;text-align:center;background:var(--bg-soft);border:1px solid var(--line);border-radius:11px;padding:14px 8px;font-weight:650}
+.qitem.hi{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.qitem.good{background:#dcefe2;border-color:var(--good)}
+.qlabel{color:var(--ink-3);font-size:12px;text-align:center;margin-top:4px}
+.gridviz{display:grid;gap:6px;justify-content:center;min-height:190px;align-content:center}
+.gridviz .cell{width:54px;height:54px;border-radius:10px;background:var(--card);border:1.5px solid var(--line);display:grid;place-items:center;font-weight:650}
+.gridviz .cell.hi{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.gridviz .cell.good{border-color:var(--good);background:#dcefe2}
+.gridviz .cell.dim{opacity:.35}
+.treeviz{position:relative;min-height:220px}
+.tnode{position:absolute;width:48px;height:48px;border-radius:50%;background:var(--card);border:1.5px solid var(--line);display:grid;place-items:center;font-weight:650;transform:translate(-50%,-50%);z-index:2}
+.tnode.hi{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-ink)}
+.tnode.good{background:#dcefe2;border-color:var(--good)}
+.tnode.bad{background:var(--accent-soft);border-color:var(--accent)}
+.tnode.dim{opacity:.3}
+.treeviz svg{position:absolute;inset:0;width:100%;height:100%}
+.treeviz line{stroke:var(--edge)}
+.bigviz{text-align:center;min-height:190px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.bigviz .big{font-family:var(--serif);font-size:clamp(32px,6vw,54px);font-weight:600}
+.bigviz .sub{color:var(--ink-2)}
+.step-text{font-size:16.5px;max-width:68ch;margin:24px 0 0}
+.step-text b{font-weight:700}
+[data-theme="dark"] .col.good .barv,[data-theme="dark"] .box.good,[data-theme="dark"] .gridviz .cell.good,[data-theme="dark"] .tnode.good,[data-theme="dark"] .stackitem.good,[data-theme="dark"] .qitem.good{background:#1d2f24;color:#bfe6cc}
+
+/* Khud Karo quiz + Arena sawal */
+.quiz-card{margin-top:34px}
+.q{margin:18px 0}
+.q p{font-weight:650;margin:0 0 10px;font-size:15.5px}
+.opts{display:grid;gap:8px}
+.opt{background:var(--bg-soft);border:1.5px solid var(--line);color:var(--ink);border-radius:11px;padding:11px 14px;text-align:left;cursor:pointer;font:inherit;font-size:15px}
+.opt:hover:not(:disabled){border-color:var(--accent)}
+.opt.right{border-color:var(--good);background:#dcefe2}
+.opt.wrong{border-color:var(--accent);background:var(--accent-soft)}
+.opt:disabled{cursor:default;opacity:.94}
+[data-theme="dark"] .opt.right{background:#1d2f24}
+.why{display:none;margin-top:10px;color:var(--ink-2);font-size:14.5px;background:var(--bg-soft);border-left:2px solid var(--accent);border-radius:0 10px 10px 0;padding:10px 13px}
+.why.show{display:block}
+.result{display:none;text-align:center;padding:16px 0 4px}
+.result.show{display:block}
+.result .stars{font-size:32px;letter-spacing:6px;color:var(--accent)}
+.nextrow{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.timerbar{height:8px;background:var(--line-soft);border-radius:99px;overflow:hidden;margin:6px 0 20px}
+.timerbar i{display:block;height:100%;background:var(--accent);transition:width .2s linear}
+.qtext{font-family:var(--serif);font-size:clamp(20px,3vw,26px);font-weight:600;line-height:1.3;margin:8px 0 18px}
+.optbtn{display:block;width:100%;text-align:left;margin:8px 0;padding:13px 16px;border-radius:11px;border:1.5px solid var(--line);background:var(--bg-soft);color:var(--ink);font:inherit;font-size:15px;cursor:pointer}
+.optbtn:hover:not(:disabled){border-color:var(--accent)}
+.optbtn.right{border-color:var(--good);background:#dcefe2}
+.optbtn.wrong{border-color:var(--accent);background:var(--accent-soft)}
+.optbtn:disabled{cursor:default;opacity:.94}
+[data-theme="dark"] .optbtn.right{background:#1d2f24}
+.arena-why{background:var(--bg-soft);border-left:2px solid var(--accent);border-radius:0 10px 10px 0;padding:12px 15px;margin:16px 0;color:var(--ink-2)}
+.nav-level{margin:22px 6px 2px;font-family:var(--serif);font-size:16px;font-weight:600}
+.nav-level:first-of-type{margin-top:6px}
+@media(max-width:560px){.col .barv{width:40px}.gridviz .cell{width:44px;height:44px}.stage .viz-wrap{min-height:260px}}
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>This site needs JavaScript to draw the diagrams.</noscript>
+<script>
+
+/* ============ helpers + simulators (hilti diagram ke steps khud bante hain) ============ */
+const L=(id,title,tag,analogy,steps,quiz)=>({id,title,tag,analogy,steps,quiz});
+const B=(a,hi='',good='',ptr='')=>`bars:${a.join(',')}|hi:${hi}|good:${good}|ptr:${ptr}`;
+function bubbleSteps(){const a=[5,2,8,1,4],s=[[`<b>Bubble Sort</b> — bare number ko bubble ki tarah aakhir tak dhakelo. Array: <b>${a.join(', ')}</b>`,B(a)]];const n=a.length;
+ for(let i=0;i<n;i++){for(let j=0;j<n-i-1;j++){s.push([`Saath walon ko compare karo: <b>${a[j]}</b> aur <b>${a[j+1]}</b>. ${a[j]>a[j+1]?'Bara pehle hai — <b>swap!</b>':'Tarteeb theek hai, aage barho.'}`,B(a,`${j},${j+1}`,Array.from({length:i},(_,k)=>n-1-k).join(','))]);if(a[j]>a[j+1])[a[j],a[j+1]]=[a[j+1],a[j]];}
+  s.push([`Ek round khatam — sab se bara number apni jagah (aakhir) par pohanch gaya.`,B(a,'',Array.from({length:i+1},(_,k)=>n-1-k).join(','))]);}
+ s.push([`Ho gaya! <b>${a.join(', ')}</b> — har round mein ek number pakka ho jata hai.`,B(a,'','0,1,2,3,4')]);return s;}
+function selectionSteps(){const a=[6,3,9,2,7],s=[[`<b>Selection Sort</b> — har dafa sab se chhota dhoondo, aage rakho.`,B(a)]];const n=a.length;
+ for(let i=0;i<n;i++){let m=i;for(let j=i+1;j<n;j++)if(a[j]<a[m])m=j;
+  s.push([`Bache hue hisse mein sab se chhota hai <b>${a[m]}</b> (index ${m}).`,B(a,String(m),Array.from({length:i},(_,k)=>k).join(','))]);
+  [a[i],a[m]]=[a[m],a[i]];s.push([`Use jagah ${i} par le aao. Ye hissa ab pakka sorted hai.`,B(a,'',Array.from({length:i+1},(_,k)=>k).join(','))]);}
+ s.push([`Sorted: <b>${a.join(', ')}</b>. Jaise taash ke patte haath mein tarteeb se lagana.`,B(a,'','0,1,2,3,4')]);return s;}
+function insertionSteps(){const a=[4,7,2,8,3],s=[[`<b>Insertion Sort</b> — jaise taash ka naya patta haath ke sorted patton mein sahi jagah ghusana.`,B(a,'','0')]];const n=a.length;
+ for(let i=1;i<n;i++){const key=a[i];let j=i-1;s.push([`Naya number <b>${key}</b> uthao. Peeche sorted hissa hai.`,B(a,String(i),Array.from({length:i},(_,k)=>k).join(','))]);
+  while(j>=0&&a[j]>key){a[j+1]=a[j];j--;}a[j+1]=key;
+  s.push([`<b>${key}</b> ko sahi jagah ghusa diya. Sorted hissa ek aur bara ho gaya.`,B(a,String(j+1),Array.from({length:i+1},(_,k)=>k).join(','))]);}
+ s.push([`Sorted: <b>${a.join(', ')}</b>. Chhote ya taqreeban-sorted data par ye boht tez hai.`,B(a,'','0,1,2,3,4')]);return s;}
+function linearSteps(){const a=[7,3,9,4,8,2],t=4,s=[[`<b>Linear Search</b> — <b>${t}</b> dhoondna hai. Ek ek karke dekho, koi shortcut nahi.`,B(a)]]; 
+ for(let i=0;i<a.length;i++){s.push([`Index ${i}: <b>${a[i]}</b> hai. ${a[i]===t?`Mil gaya! <b>${t}</b> index ${i} par hai.`:`${t} nahi hai, aage barho.`}`,B(a,a[i]===t?'':String(i),a[i]===t?String(i):'')]);if(a[i]===t)break;}
+ s.push([`Worst case mein poori array dekhni parti hai — is liye ye <b>O(n)</b> hai.`,B(a,'','3')]);return s;}
+function binarySteps(){const a=[2,5,8,12,16,23,38,45],t=23;let lo=0,hi=a.length-1;const s=[[`<b>Binary Search</b> — sorted array mein <b>${t}</b> dhoondo. Har dafa aadha hissa kaat do.`,B(a,'','',`0=lo,${hi}=hi`)]];
+ while(lo<=hi){const mid=(lo+hi)>>1;s.push([`Beech wala dekho: index ${mid} = <b>${a[mid]}</b>. ${a[mid]===t?`Mil gaya!`:`${t} ${t>a[mid]?'bara':'chhota'} hai, to ${t>a[mid]?'daayein':'baayein'} aadha rakho, baaki phenk do.`}`,B(a,String(mid),'',`${lo}=lo,${hi}=hi`)]);
+  if(a[mid]===t)break; if(t>a[mid])lo=mid+1;else hi=mid-1;}
+ s.push([`Sirf 3 checks mein mil gaya — 8 ki jagah 1000 items hote to bhi sirf ~10 checks. Ye hai <b>O(log n)</b> ki taaqat.`,B(a,'','5')]);return s;}
+
+/* ============ LEVEL 1: BEGINNER — buniyad se, ungli pakad kar ============ */
+const beginner={id:'beginner',name:'Beginner',color:'#4ade80',urdu:'Buniyad',desc:'Bilkul zero se. Algorithm kya hai, array kya hai — har qadam chhota, pehle samjho phir khud karo.',chapters:[
+{title:'Soch ki Buniyad',blurb:'Code se pehle soch — computer ko qadam-ba-qadam batana seekho.',lessons:[
+L('algorithm-kya','Algorithm Kya Hai?','Recipe jaisi tarteeb — bas computer ke liye.','Chai banane ki recipe: paani ubalo, patti daalo, doodh milao. Tarteeb badlo to chai kharab. Algorithm bhi wahi hai — masla hal karne ke qadam, sahi tarteeb mein.',[
+['Masla: <b>chai banana</b>. Pehla qadam — paani ubalna.','boxes:Qadam 1=Paani ubalo;Qadam 2=?;Qadam 3=?|hi:0'],
+['Doosra qadam — patti aur cheeni. Pehle doodh daal dete to? Tarteeb matter karti hai.','boxes:Qadam 1=Paani ubalo;Qadam 2=Patti + cheeni;Qadam 3=?|hi:1'],
+['Teesra qadam — doodh, phir chhano. <b>Algorithm = masla + qadam + sahi tarteeb.</b>','boxes:Qadam 1=Paani ubalo;Qadam 2=Patti + cheeni;Qadam 3=Doodh, chhano|good:0,1,2'],
+['Computer bhi aisa hi hai: jo qadam batao ge, bilkul wahi karega — na zyada, na kam. Galat tarteeb = galat jawab.','big:Qadam + Tarteeb|sub:= Algorithm'],
+],[['Algorithm ka matlab kya hai?',['Computer ka naam','Masla hal karne ke qadam sahi tarteeb mein','Ek programming language'],1,'Algorithm koi language nahi — ye sirf qadam ki tarteeb hai, kisi bhi language mein likh sakte ho.'],
+['Chai mein pehle doodh, phir paani ubalna — ye kya hai?',['Sahi algorithm','Galat tarteeb wala algorithm','Algorithm hi nahi'],1,'Qadam wohi hain, tarteeb galat hai — jawab bhi galat milega.'],
+['Computer tumhare qadam kaise follow karta hai?',['Samajh kar khud theek kar leta hai','Bilkul waise hi jaise bataya','Andaza lagata hai'],1,'Computer andaza nahi lagata — jo likha, wahi hoga. Isi liye qadam saaf likhna seekhte hain.']]),
+L('steps-tarteeb','Qadam Saaf Likho','Ek qadam = ek kaam. Dhundla qadam = galat jawab.','Kisi ko rasta batana: "thoda aage ja kar mur jana" — dhundla hai. "200 qadam seedha, phir daayein" — saaf hai.',[
+['Dhundla qadam: <b>"numbers ko sort kar do"</b> — computer ko nahi pata kaise.','boxes:Qadam=Sort kar do|bad:0'],
+['Saaf qadam: <b>"pehle do numbers compare karo, bara peeche bhejo"</b> — ye computer kar sakta hai.','boxes:Qadam 1=Compare karo;Qadam 2=Bara peeche|hi:0,1'],
+['Har bare masle ko chhote chhote saaf qadmon mein toro. Yehi programming ki asal skill hai.','big:Bara Masla|sub:= chhote saaf qadam'],
+],[['Kaunsa qadam computer ke liye saaf hai?',['Jaldi se sort kar do','Do numbers compare karo, bare ko peeche rakho','Samajh jao khud'],1,'Ek qadam, ek wazeh kaam — yehi saaf qadam hai.'],
+['Bara masla aaye to pehla kaam?',['Code likhna shuru','Use chhote qadmon mein torna','Computer band karna'],1,'Pehle soch ko qadmon mein toro, code baad mein aata hai.']]),
+L('variable-dabba','Variable — Naam Wala Dabba','Value rakho, naam se bulao, jab chaho badlo.','Kitchen ke dabbe par label "Cheeni" — andar cheeni hai, kal gud bhi rakh sakte ho. Variable wahi dabba hai.',[
+['Ek dabba banao, naam rakho <b>score</b>. Abhi khaali hai.','boxes:score=(khaali)|hi:0'],
+['Us mein <b>10</b> rakh do. Ab score = 10.','boxes:score=10|hi:0'],
+['Game jeeta — score mein 5 aur jama: <b>score = score + 5</b> → 15. Purani value gayi, nayi aa gayi.','boxes:score=15|good:0'],
+['Do dabbe: <b>naam</b> aur <b>umar</b>. Har dabbe ka apna naam, apni value.','boxes:naam=Sehrish;umar=25;score=15'],
+],[['score = 10 ke baad score = score + 5 ho to score kitna?',['10','5','15'],2,'Purani value 10 mein 5 jama — 15. Dabbe mein nayi value purani ki jagah leti hai.'],
+['Variable ko dabba kyun kehte hain?',['Gol hota hai','Naam hota hai, andar value badal sakti hai','Kitchen mein hota hai'],1,'Naam pakka, value badalti rehti hai — bilkul label wale dabbe ki tarah.']]),
+L('faisla-if','Faisla — If / Else','Shart sach hai to ye, warna wo.','Barish hai to chhata lo, warna dhoop ka chashma. Computer bhi aise hi faisla karta hai.',[
+['Shart check karo: <b>marks >= 40?</b> Marks hain 72 — sach!','boxes:marks=72;Shart=marks >= 40 ?|hi:1'],
+['Shart sach → <b>"Pass"</b> wala rasta.','boxes:marks=72;Natija=PASS|good:1'],
+['Marks 30 hote to shart jhooti → <b>else</b> wala rasta: "Dobara koshish karo".','boxes:marks=30;Natija=Dobara koshish|bad:1'],
+['Har program faislon se bhara hai: login sahi? balance kaafi? button daba?','big:If sach → ye|sub:Warna (else) → wo'],
+],[['marks = 40, shart marks >= 40 — natija?',['Pass','Fail'],0,'40 barabar hai, >= mein barabar bhi shamil hai — Pass.'],
+['Else kab chalta hai?',['Hamesha','Jab shart jhooti ho','Jab shart sach ho'],1,'Else jhooti shart ka rasta hai.']]),
+L('loop','Loop — Baar Baar Wahi Kaam','Ek dafa likho, sau dafa chalao.','Tasbeeh ke daane ginna: ek hi kaam 33 dafa. Loop computer ki tasbeeh hai — thakta nahi, bhoolta nahi.',[
+['Kaam: <b>"Assalamualaikum" print karo</b>. 5 dafa chahiye — 5 dafa likhen? Nahi!','boxes:Dafoon ki tadaad=5|hi:0'],
+['Loop lagao: counter <b>i</b> 1 se 5 tak jayega, har dafa print hoga.','boxes:i=1;Print=Assalamualaikum|hi:0'],
+['i = 2, phir 3, 4, 5 — har chakkar mein wahi kaam.','boxes:i=3;Print=Assalamualaikum|hi:0'],
+['i = 6 ho gaya, shart khatam — loop ruk gaya. <b>Loop = dohrao + rukne ki shart.</b>','boxes:i=6;Loop=Ruk gaya|good:1'],
+],[['Loop mein rukne ki shart na ho to?',['Khud ruk jayega','Hamesha chalta rahega — infinite loop','Ek dafa chalega'],1,'Bina rukne ki shart ke loop kabhi nahi rukta. Hamesha shart lagao.'],
+['1000 naam print karne hon to?',['1000 line likho','Ek loop, 1000 chakkar'],1,'Loop ka faida hi yehi hai — ek dafa likho, jitni dafa chaho chalao.']]),
+]},
+{title:'Arrays — Pehli Data Structure',blurb:'Numbers ki kataar — har cheez apni jagah, number ke saath.',lessons:[
+L('array-kya','Array Kya Hai?','Ek hi naam, boht si jagahen — kataar mein.','Andon ki tray: 6 khaane, har khaane mein ek anda. Array wahi tray hai — ek naam, kai khaane.',[
+['Array <b>marks</b> — 5 khaane, har khaane mein ek number.','bars:72,85,60,90,77'],
+['Har khaane ka ek number hai — <b>index</b>. Aur ginna <b>0</b> se shuru hota hai!','bars:72,85,60,90,77|ptr:0=index 0,4=index 4'],
+['marks[0] = 72, marks[3] = 90. Naam + index = seedha us khaane tak.','bars:72,85,60,90,77|hi:3'],
+['Array ki lambai pakki hoti hai — 5 khaane matlab 5 hi. Zyada chahiye to naya bara array (Standard level mein).','big:marks[3] = 90|sub:Naam + index = seedhi pohanch'],
+],[['Array ka pehla index kya hota hai?',['1','0','-1'],1,'Programming mein ginna 0 se shuru hota hai — ye sab se aam ghalti hai.'],
+['marks = [72, 85, 60] mein marks[1] kya hai?',['72','85','60'],1,'Index 0 = 72, index 1 = 85, index 2 = 60.']]),
+L('index','Index Se Seedhi Pohanch','Address maloom ho to dhoondna nahi parta.','Ghar ka number maloom ho to poori gali nahi chhan-ni parti — seedha darwaze par. Index wahi ghar number hai.',[
+['Array mein 6 numbers. <b>Index 4</b> wala chahiye.','bars:10,20,30,40,50,60'],
+['Computer hisaab lagata hai: shuru ki jagah + 4 khaane — seedha wahan. Beech wale dekhe hi nahi.','bars:10,20,30,40,50,60|hi:4'],
+['Array 6 ka ho ya 60 lakh ka — index se pohanch hamesha <b>ek qadam</b>: O(1). Ye array ki superpower hai.','big:O(1)|sub:Index se pohanch — hamesha ek qadam'],
+],[['Index se value nikalna kitne qadam ka kaam hai?',['Array jitna bara, utne qadam','Hamesha ek qadam — O(1)'],1,'Address ka hisaab seedha lagta hai, size se farq nahi parta.'],
+['Value maloom hai, index nahi — to?',['Seedha mil jayegi','Dhoondna parega, ek ek karke'],1,'Value se dhoondna linear search hai — agla lesson.']]),
+L('traverse','Traverse — Sab Par Nazar','Ek ek karke har khaana dekho, jama karo, sab se bara dhoondo.','Tray ke ande ginna: ek ek khaana dekho, ginti barhao. Traverse matlab poori kataar ka chakkar.',[
+['Numbers ka <b>total</b> chahiye. total = 0 se shuru.','bars:4,8,15,16,23|hi:0'],
+['Pehla 4 jama: total = 4. Agla 8: total = 12.','bars:4,8,15,16,23|hi:1'],
+['15 jama → 27. 16 jama → 43.','bars:4,8,15,16,23|hi:3'],
+['Aakhri 23 → <b>total = 66</b>. Loop ne har khaana ek dafa dekha — O(n).','bars:4,8,15,16,23|good:0,1,2,3,4'],
+['Sab se bara dhoondna bhi aisa hi hai: har number ko ab tak ke bare se compare karo.','bars:4,8,15,16,23|hi:4'],
+],[['[3, 9, 5] ka total traverse se?',['15','17','12'],1,'3 + 9 + 5 = 17.'],
+['Traverse mein har item kitni dafa dekha jata hai?',['Ek dafa','Do dafa','Jitna bara number'],0,'Ek chakkar, har khaana ek dafa — O(n).']]),
+L('insert-delete','Insert Aur Delete Ki Qeemat','Beech mein ghusana hai to sab ko khiskana parega.','Cinema ki kataar mein beech mein ghusna: peeche walon ko ek ek seat khiskana parta hai.',[
+['Array: 10, 20, 30, 40. <b>25</b> ko 20 aur 30 ke beech ghusana hai.','bars:10,20,30,40'],
+['Pehle 40 ko ek khaana peeche khiskao, phir 30 ko.','bars:10,20,30,40,0|hi:2,3'],
+['Ab khaali jagah mein 25 rakh do.','bars:10,20,25,30,40|good:2'],
+['Delete bhi aisa hi: beech wala nikalo, peeche wale aage khiskao. <b>Aakhir mein jorna sasta, beech mein mehenga.</b>','big:Beech = khiskana|sub:Aakhir = sasta'],
+],[['Array ke aakhir mein jorna kaisa hai?',['Mehenga, sab khiskana parta hai','Sasta, khaali jagah mein rakh do'],1,'Aakhir mein koi khiskana nahi — bas rakh do.'],
+['Beech mein insert mehenga kyun hai?',['Number bara hota hai','Peeche walon ko khiskana parta hai'],1,'Jitne zyada peeche, utna zyada khiskana — O(n).']]),
+L('linear-search','Linear Search','Ek ek karke dhoondo — seedha, saada, sust.','Kitaab mein lafz dhoondna baghair index ke: pehla safha, doosra, teesra...',linearSteps(),[
+['Linear search worst case mein kitne checks?',['1','n — poori array','Aadhi array'],1,'Cheez aakhir mein ho ya ho hi na, poori array dekhni parti hai.'],
+['Linear search kab theek hai?',['Hamesha','Chhoti ya unsorted array par'],1,'Unsorted par yehi ek rasta hai; sorted par binary search tez hai (Standard).']]),
+]},
+{title:'Sorting — Pehla Qadam',blurb:'Bikhre numbers ko tarteeb dena — teen aasan tareeqe.',lessons:[
+L('sorting-kyun','Sorting Kyun Karte Hain?','Tarteeb ho to dhoondna aasan ho jata hai.','Dictionary mein lafz is liye jaldi milta hai kyunke tarteeb se lage hain. Sorting dhoondne ko tez banati hai.',[
+['Bikhre numbers: 8, 3, 9, 1, 5. <b>5</b> dhoondna hai — sab dekhne parenge.','bars:8,3,9,1,5'],
+['Sorted: 1, 3, 5, 8, 9. Ab beech se shuru karke aadha kaat sakte hain.','bars:1,3,5,8,9|good:2'],
+['Sorting ek dafa ki mehnat hai, faida har search mein milta hai.','big:Ek dafa sort|sub:Har search tez'],
+],[['Sorting ka sab se bara faida?',['Array khoobsurat lagti hai','Dhoondna boht tez ho jata hai'],1,'Sorted data par binary search O(log n) mein milta hai.']]),
+L('bubble-sort','Bubble Sort','Bara number bubble ki tarah aakhir tak tairta hai.','Soda ki bottle mein bubble upar uthta hai — bara number har round mein aakhir tak jata hai.',bubbleSteps(),[
+['Bubble sort ke ek round ke baad kya pakka hota hai?',['Pehla number','Sab se bara number aakhir par','Sab sorted'],1,'Har round sab se bare ko aakhir tak dhakel deta hai.'],
+['Saath wale do numbers mein bara pehle ho to?',['Chhor do','Swap karo'],1,'Swap hi bubble sort ka dil hai.']]),
+L('selection-sort','Selection Sort','Sab se chhota chuno, aage rakho, dohrao.','Taash bant-te waqt sab se chhota patta pehle nikalna — har dafa ek pakka.',selectionSteps(),[
+['Selection sort har round mein kya karta hai?',['Sab swap karta hai','Sab se chhota dhoond kar aage rakhta hai'],1,'Naam hi bata raha hai — select karo, jagah par rakho.']]),
+L('insertion-sort','Insertion Sort','Naya number sorted hisse mein sahi jagah ghusao.','Haath ke patton mein naya patta sahi jagah lagana — tum ye pehle se karte ho.',insertionSteps(),[
+['Insertion sort kis data par sab se tez hai?',['Bilkul ulta sorted','Taqreeban sorted'],1,'Taqreeban sorted par ghusane ki jagah foran mil jati hai.']]),
+]},
+{title:'Stack Aur Queue',blurb:'Do kataaren, do usool — plates ka dhair aur ticket ki line.',lessons:[
+L('stack','Stack — Plates Ka Dhair','Aakhri rakhi plate sab se pehle uthti hai (LIFO).','Dhaba ki plates: jo plate sab se oopar rakhi, wahi pehle uthegi. Stack ka usool: Last In, First Out.',[
+['Khaali stack. <b>Push 10</b> — pehli plate.','stack:10|hi:0'],
+['<b>Push 20, push 30</b> — dhair banta gaya. Oopar wala hi dikhta hai.','stack:10,20,30|hi:2'],
+['<b>Pop</b> — oopar wala (30) nikla. 10 ko nikalna hai to pehle 20 hatana parega.','stack:10,20|hi:1'],
+['Undo button, browser ka back, brackets check — sab stack hai. Push/pop dono <b>O(1)</b>.','big:LIFO|sub:Last In, First Out'],
+],[['Stack mein push 5, push 7, pop — kya nikla?',['5','7'],1,'Aakhri gaya hua (7) pehle nikalta hai.'],
+['Browser ka Back button kis par chalta hai?',['Queue','Stack'],1,'Aakhri khula safha pehle wapas aata hai — LIFO.']]),
+L('queue','Queue — Ticket Ki Line','Jo pehle aaya, wo pehle gaya (FIFO).','Cinema ki line: pehle khara banda pehle ticket leta hai. Queue ka usool: First In, First Out.',[
+['Line khaali. <b>Ali</b> aaya — enqueue.','queue:Ali|hi:0'],
+['<b>Sara, phir Bilal</b> peeche khare ho gaye.','queue:Ali,Sara,Bilal|hi:2'],
+['<b>Dequeue</b> — Ali ka number aaya, wo gaya. Ab Sara aage hai.','queue:Sara,Bilal|good:0'],
+['Printer ki line, customer support, BFS (Expert) — sab queue.','big:FIFO|sub:First In, First Out'],
+],[['Queue mein enqueue A, B, C — dequeue par kaun gaya?',['C','A'],1,'Pehle aaya A, pehle gaya.'],
+['Stack aur queue ka farq?',['Stack LIFO, queue FIFO','Dono ek hain'],0,'Stack dhair hai, queue line hai.']]),
+L('brackets','Bracket Check — Stack Ka Kamal','Har khulne wala bracket sahi band hona chahiye.','Darwaze: jo sab se aakhir mein khula, wahi pehle band hoga — warna phans jaoge.',[
+['Expression: <b>( [ ] )</b> — sahi hai ya nahi? Stack se check karte hain.','boxes:Expression=( [ ] )|hi:0'],
+['<b>(</b> aaya — push. <b>[</b> aaya — push.','stack:(,[|hi:1'],
+['<b>]</b> aaya — oopar <b>[</b> hai, jodi mil gayi — pop!','stack:(|hi:0'],
+['<b>)</b> aaya — oopar <b>(</b>, jodi mili — pop. Stack khaali = sab sahi!','boxes:Natija=SAHI|good:0'],
+['Agar <b>( ]</b> hota: ] ki jodi [ hai lekin oopar ( hai — galat!','boxes:Expression=( ];Natija=GALAT|bad:1'],
+],[['( { } ) sahi hai?',['Haan','Nahi'],0,'{ } ki jodi pehle band hui, phir ( ) — sahi tarteeb.'],
+['( [ ) ] kyun galat hai?',['Brackets zyada hain','[ band hone se pehle ( band ho raha hai'],1,'Aakhri khula [ pehle band hona chahiye tha.']]),
+L('undo-redo','Undo / Redo Ka Raaz','Do stack mil kar time machine banate hain.','Likhte hue galti — Ctrl+Z. Computer tumhare har qadam ko stack par rakhta hai.',[
+['Tum ne likha: <b>"Salam"</b>, phir <b>"Salam dost"</b>. Har haalat undo-stack par.','stack:Salam,Salam dost|hi:1'],
+['<b>Undo</b> — oopar wali haalat pop, wapas "Salam". Pop hui haalat redo-stack par gayi.','stack:Salam|hi:0'],
+['<b>Redo</b> — redo-stack se wapas "Salam dost".','stack:Salam,Salam dost|good:1'],
+['Dekha? Roz ke software ke peeche yehi chhoti data structures hain.','big:Undo = Stack|sub:Redo = doosra stack'],
+],[['Undo kis usool par hai?',['FIFO','LIFO — aakhri kaam pehle wapas'],1,'Aakhri tabdeeli sab se pehle wapas hoti hai.']]),
+]},
+{title:'Strings — Harfon Ki Array',blurb:'Naam, jumle, password — sab harfon ki kataar hai.',lessons:[
+L('string-kya','String Kya Hai?','Harfon ki array — index wahi, usool wahi.','Mala ke daane: har daana ek harf, tarteeb pakki. "Salam" = S-a-l-a-m.',[
+['String <b>"Salam"</b> — 5 harf, index 0 se 4.','boxes:0=S;1=a;2=l;3=a;4=m'],
+['Index 2 par <b>l</b> hai. String par bhi traverse, search — sab array wale kaam.','boxes:0=S;1=a;2=l;3=a;4=m|hi:2'],
+['Lambai (length) = 5. Aakhri index hamesha length - 1.','big:length = 5|sub:Aakhri index = 4'],
+],[['"Pakistan" ki length?',['7','8','9'],1,'P-a-k-i-s-t-a-n = 8 harf.'],
+['"Salam" ka aakhri index?',['5','4'],1,'Length 5, index 0 se — aakhri 4.']]),
+L('palindrome','Palindrome — Ulta Seedha Ek','"madam" ulta bhi madam. Do ungliyon se check karo.','Aaina: baayein aur daayein se ek saath parho, beech mein milo.',[
+['<b>"madam"</b> — ek ungli shuru par (m), ek aakhir par (m). Barabar!','boxes:m;a;d;a;m|hi:0,4'],
+['Ungliyan andar: <b>a</b> aur <b>a</b> — barabar.','boxes:m;a;d;a;m|hi:1,3'],
+['Beech mein <b>d</b> akela reh gaya — palindrome hai!','boxes:m;a;d;a;m|good:2'],
+['<b>"salam"</b>: s vs m — pehle hi qadam par alag. Palindrome nahi.','boxes:s;a;l;a;m|bad:0,4'],
+['Ye <b>two pointers</b> technique hai — Standard/Expert mein boht kaam aayegi.','big:Two Pointers|sub:Dono taraf se beech ki taraf'],
+],[['Kaunsa palindrome hai?',['kitab','noon','dost'],1,'noon ulta bhi noon hai.'],
+['Palindrome check mein ungliyan kahan se shuru hoti hain?',['Dono shuru se','Ek shuru, ek aakhir se'],1,'Dono kinaron se beech ki taraf — two pointers.']]),
+L('frequency','Frequency Ginna','Kaun kitni dafa aaya — gin kar dabbon mein rakho.','Vote ginna: har umeedwaar ke dabbe mein ek parchi. Aakhir mein dabbe gin lo.',[
+['String <b>"banana"</b> — har harf kitni dafa?','boxes:b;a;n;a;n;a'],
+['b dekha → dabba b = 1. a dekha → a = 1. n → n = 1.','boxes:b=1;a=1;n=1|hi:0,1,2'],
+['a phir aaya → a = 2. n → n = 2. a → a = 3.','boxes:b=1;a=3;n=2|good:1'],
+['Natija: <b>a sab se zyada (3 dafa)</b>. Ye ginna hash map se hota hai — Standard level mein seekhenge.','big:a = 3|sub:Sab se zyada aane wala harf'],
+],[['"banana" mein n kitni dafa?',['1','2','3'],1,'b-a-n-a-n-a — n do dafa.']]),
+]},
+{title:'Sochna Seekho',blurb:'Qadam ginna, dry run, pattern pehchanna — programmer ki aankh.',lessons:[
+L('steps-ginna','Qadam Ginna — Speed Ka Andaza','Seconds nahi, qadam ginno.','Do doston ki race: waqt ghari se nahi, qadmon se naapo — computer ki speed bhi qadmon se naapte hain.',[
+['10 items mein linear search: zyada se zyada <b>10 qadam</b>.','bars:3,7,1,9,4,8,2,6,5,0'],
+['1000 items: linear = 1000 qadam. Binary = sirf <b>~10 qadam</b>.','boxes:Linear=1000 qadam;Binary=~10 qadam|good:1'],
+['Items dugne hon to qadam kaise barhte hain — yehi <b>Big-O</b> hai. Standard mein tafseel se.','big:Big-O|sub:Qadam kaise barhte hain, is ka naam'],
+],[['100 items par binary search ke takreeban qadam?',['100','7','50'],1,'Har dafa aadha: 100→50→25→12→6→3→1, takreeban 7.']]),
+L('dry-run','Dry Run — Kagaz Par Chalao','Code chalane se pehle haath se chalao.','Pilot jahaz urane se pehle simulator mein practice karta hai. Dry run programmer ka simulator hai.',[
+['Code: total = 0; har number jama karo. Array [2, 5, 3]. Kagaz par table banao.','boxes:total=0;number=—|hi:0'],
+['number = 2 → total = 2. number = 5 → total = 7.','boxes:total=7;number=5|hi:0'],
+['number = 3 → <b>total = 10</b>. Code chalaye baghair jawab maloom — aur galti bhi yahin pakri jati hai.','boxes:total=10;number=3|good:0'],
+],[['Dry run ka sab se bara faida?',['Code tez chalta hai','Galti chalane se pehle pakri jati hai'],1,'Kagaz par galti sasti hai, live code mein mehenga.']]),
+L('pattern','Pattern Pehchano','Masla naya lagta hai, pattern purana hota hai.','Shikaari panjon ke nishan pehchanta hai. Programmer masle ki shakal pehchanta hai.',[
+['"Sab se bara dhoondo" — traverse pattern.','boxes:Masla=Sab se bara;Pattern=Traverse|hi:1'],
+['"Jodi brackets check karo" — stack pattern.','boxes:Masla=Brackets;Pattern=Stack|hi:1'],
+['"Sorted mein dhoondo" — binary search. "Line mein pehle aaya" — queue.','boxes:Sorted=Binary Search;Line=Queue|hi:0,1'],
+['Beginner khatam! Ab Standard mein recursion, linked list aur hash table — yehi patterns bare honge.','big:Beginner Mukammal|sub:Agla: Standard level'],
+],[['"Undo button banana hai" — kaunsa pattern?',['Queue','Stack','Sorting'],1,'Aakhri kaam pehle wapas — LIFO, stack.'],
+['Sorted array mein tez search?',['Linear','Binary'],1,'Sorted ho to aadha kaat-te jao — binary search.']]),
+]},
+]};
+
+/* ============ LEVEL 2: STANDARD — asal tools ============ */
+const standard={id:'standard',name:'Standard',color:'#60a5fa',urdu:'Asal Tools',desc:'Recursion, linked list, hash table, trees — wo tools jin par har bara program khara hai.',chapters:[
+{title:'Big-O Aur Dynamic Array',blurb:'Speed naapna aur barhne wala array.',lessons:[
+L('big-o','Big-O Notation','Seconds nahi — input dugna ho to kaam kitna barha?','Gaari ki speed nahi, ye dekho ke bojh dugna ho to petrol kitna zyada lagega.',[
+['Array mein index se pohanch: size jo bhi ho, <b>1 qadam — O(1)</b>.','bars:5,9,2,7,4|hi:3'],
+['Linear search: size dugna, qadam dugne — <b>O(n)</b>.','bars:5,9,2,7,4|hi:0,1,2,3,4'],
+['Binary search: size dugna, sirf <b>ek qadam</b> zyada — <b>O(log n)</b>.','bars:2,4,5,7,9|hi:2'],
+['Har jodi compare karna (bubble sort): size dugna, kaam <b>chaar guna</b> — <b>O(n²)</b>.','big:O(1) < O(log n) < O(n) < O(n²)|sub:Tez se sust ki taraf'],
+['Constants gir jate hain: 3n + 5 bhi O(n) hai — bari tasveer dekho.','big:3n + 5 = O(n)|sub:Chhoti cheezein Big-O mein gir jati hain'],
+],[['n = 1000 par O(n²) takreeban kitna kaam?',['1000','10 lakh (1,000,000)','10'],1,'1000 × 1000 = 10 lakh — is liye O(n²) bare data par sust hai.'],
+['Sab se tez kaunsa hai?',['O(n)','O(log n)','O(n²)'],1,'O(log n) — dugna data, sirf ek qadam zyada.']]),
+L('dynamic-array','Dynamic Array','Array bhar jaye to dugna bara bana kar copy kar do.','Chhota bag bhar gaya — bara bag lo, saaman naye bag mein daalo, aage barho. List/ArrayList yehi karti hai.',[
+['Capacity 4, size 4 — array <b>bhar gaya</b>. Ek aur jorna hai.','bars:10,20,30,40|hi:0,1,2,3'],
+['Naya array banao — <b>dugni</b> capacity (8). Purana saaman copy karo.','bars:10,20,30,40,0,0,0,0|good:0,1,2,3'],
+['Ab naya number aaram se jor do. Agli dafa bharne par phir dugna.','bars:10,20,30,40,50,0,0,0|good:4'],
+['Copy kabhi kabhi mehenga, lekin ausatan jorna <b>O(1)</b> — ise amortized kehte hain.','big:Amortized O(1)|sub:Kabhi mehenga, ausatan sasta'],
+],[['Capacity dugni kyun karte hain, ek zyada kyun nahi?',['Dugna khoobsurat hai','Ek zyada karne par har dafa copy karna parega — O(n²)'],1,'Dugna karne se copy boht kam dafa hota hai.']]),
+L('amortized','Amortized Soch','Mehenga qadam kabhi kabhi — ausat sasta.','Mahine mein ek dafa bari khareedari, baaki din chhoti — ausat kharcha phir bhi kam.',[
+['16 dafa jorna: copy 1, phir 2, phir 4, phir 8 items par hua.','boxes:Copy kab=1, 2, 4, 8 par|hi:0'],
+['Kul copy ka kaam: 1+2+4+8 = 15 — taqreeban n ke barabar, n² nahi.','boxes:Kul copy=15;qadam=16|good:0'],
+['Isi liye dynamic array mein jorna ausatan O(1) mana jata hai.','big:Ausat O(1)|sub:Mehenga qadam durlabh hai'],
+],[['Copy ka kul kaam n jorne par takreeban?',['n²','2n ke aas paas'],1,'1+2+4+... ka jama 2n se kam rehta hai.']]),
+L('array-vs','Array Kab, List Kab?','Har tool ki apni jagah hai.','Hathora aur screwdriver — kaam dekh kar tool chuno.',[
+['Index se pohanch zyada hai, size pakka hai → <b>array</b>.','boxes:Kaam=Index pohanch;Tool=Array|good:1'],
+['Beech mein jorna/nikalna zyada hai → <b>linked list</b> (is level mein aage).','boxes:Kaam=Beech mein tabdeeli;Tool=Linked List|good:1'],
+['Pehle kaam ki shakal dekho, phir data structure chuno — yehi Pro soch hai.','big:Pehle kaam|sub:Phir tool'],
+],[['Roz beech mein insert karna hai — behtar?',['Array','Linked list'],1,'Array mein khiskana parta hai, linked list mein sirf taar badalna hai.']]),
+]},
+{title:'Recursion — Khud Ko Bulana',blurb:'Bara masla, usi ki chhoti shakal — aur rukne ki shart.',lessons:[
+L('recursion-kya','Recursion Kya Hai?','Function jo khud ko chhote masle par bulaye.','Russian gudiya: bari gudiya kholo, andar chhoti, us ke andar aur chhoti — sab se chhoti par ruk jao.',[
+['Masla: <b>5 ka factorial</b> (5×4×3×2×1). Jawab = 5 × (4 ka factorial).','boxes:fact(5)=5 × fact(4)|hi:0'],
+['fact(4) = 4 × fact(3). Har dafa masla chhota hota gaya.','stack:fact(5),fact(4),fact(3)|hi:2'],
+['fact(1) = 1 — <b>base case</b>, rukne ki jagah.','stack:fact(5),fact(4),fact(3),fact(2),fact(1)|good:4'],
+['Ab jawab wapas upar: 2, 6, 24, <b>120</b>.','boxes:fact(5)=120|good:0'],
+],[['Recursion mein masla har dafa kaisa hota hai?',['Bara','Chhota'],1,'Har call masle ko chhota karti hai, base case tak.'],
+['5! kitna hai?',['25','120','15'],1,'5×4×3×2×1 = 120.']]),
+L('base-case','Base Case — Rukna Lazmi','Bina base case, recursion kabhi nahi rukti.','Seedhi utarte hue aakhri qadam zameen hai — zameen na ho to girte raho ge.',[
+['fact(0) par ruko aur 1 wapas karo — ye base case hai.','boxes:fact(0)=1 (ruko)|good:0'],
+['Base case bhool jao to calls banti rahengi: fact(-1), fact(-2)...','stack:fact(3),fact(2),fact(1),fact(0),fact(-1)...|bad:4'],
+['Aakhir stack bhar jata hai — <b>stack overflow</b>, program gir jata hai.','big:Stack Overflow|sub:Base case bhoolne ki saza'],
+],[['Base case ka kaam?',['Tez karna','Recursion ko rokna'],1,'Base case woh jagah hai jahan seedha jawab milta hai, aur calls rukti hain.']]),
+L('call-stack','Call Stack','Har call stack par — wapas aate hue utarti hai.','Plates ka dhair phir se: jo function aakhir mein bulaya, wo pehle khatam hota hai.',[
+['main ne A ko bulaya, A ne B ko. Stack: main, A, B.','stack:main,A,B|hi:2'],
+['B khatam — pop. Ab A apna baaki kaam karega.','stack:main,A|hi:1'],
+['A khatam — pop. main par wapas. Har function apni jagah yaad rakhta hai.','stack:main|good:0'],
+],[['Call stack kis usool par hai?',['FIFO','LIFO'],1,'Aakhri bulaya gaya function pehle khatam hota hai.']]),
+L('fib-tree','Fibonacci Aur Dohra Kaam','Recursion kabhi kabhi wahi kaam baar baar karti hai.','Ek hi dost se wahi sawal das dafa poochna — jawab yaad kar lo to waqt bache.',[
+['fib(5) = fib(4) + fib(3). fib(4) ko fib(3) aur fib(2) chahiye.','tree:5,4,3,3,2,2,1|hi:0'],
+['Dekho: <b>fib(3) do dafa</b>, fib(2) teen dafa hisaab ho raha hai!','tree:5,4,3,3,2,2,1|bad:2,3'],
+['n bara ho to ye dohra kaam phat jata hai — O(2ⁿ). Ilaaj: jawab yaad rakho — <b>memoization</b>, Expert level mein.','big:O(2ⁿ) — khatarnak|sub:Ilaaj: memoization (Expert)'],
+],[['fib recursion sust kyun hai?',['Numbers bare hain','Wahi chhote masle baar baar hal hote hain'],1,'Dohra kaam hi asal wajah hai — yaad rakhne se hal hota hai.']]),
+]},
+{title:'Searching — Aage',blurb:'Binary search aur do ungliyon ki chaal.',lessons:[
+L('binary-search','Binary Search','Sorted array mein aadha kaat-te jao.','Dictionary mein lafz: beech se kholo, aage hai ya peeche — aadhi kitaab har dafa khatam.',binarySteps(),[
+['Binary search ki shart kya hai?',['Array chhoti ho','Array sorted ho'],1,'Unsorted par aadha kaatna galat jawab dega.'],
+['1 lakh items par binary search ke qadam?',['1 lakh','Takreeban 17'],1,'2^17 ≈ 1.3 lakh — sirf 17 checks.']]),
+L('lower-bound','Pehli Jagah Dhoondo','Binary search sirf milna nahi — kinara bhi dhoondta hai.','Line mein apni umar walon ka pehla banda dhoondna — kinara wahi hai jahan jawab badalta hai.',[
+['Array mein 5 teen dafa hai. <b>Pehla 5</b> kahan hai?','bars:2,5,5,5,8,9|hi:1,2,3'],
+['Beech mein 5 mila — lekin pehla shayad baayein ho. Baayein aadha rakho, jawab note kar lo.','bars:2,5,5,5,8,9|hi:2'],
+['Baayein bhi 5 mila index 1 par — us se baayein 2 hai. <b>Pehla 5 = index 1.</b>','bars:2,5,5,5,8,9|good:1'],
+['Yehi chaal "jawab par binary search" ki buniyad hai — Pro maslon mein boht aati hai.','big:Kinara dhoondo|sub:Milne par bhi rukna nahi'],
+],[['Pehla 5 dhoondte hue beech mein 5 mil jaye to?',['Ruk jao','Jawab note karke baayein dekho'],1,'Pehla wala baayein ho sakta hai — kinara tak jao.']]),
+L('two-pointers','Two Pointers — Jodi Dhoondo','Sorted array mein do ungliyan, ek shuru ek aakhir.','Do dost kataar ke dono kinaron se beech ki taraf aate hain — har qadam par faisla saaf.',[
+['Sorted: 2, 7, 11, 15. Jodi ka jama <b>18</b> chahiye. Ungliyan: 2 aur 15.','bars:2,7,11,15|ptr:0=L,3=R'],
+['2 + 15 = 17 — kam hai. Jama barhana hai to <b>L aage</b> karo: 7 + 15 = 22 — zyada!','bars:2,7,11,15|ptr:1=L,3=R'],
+['Zyada hai to <b>R peeche</b>: 7 + 11 = <b>18</b> — mil gayi jodi!','bars:2,7,11,15|good:1,2'],
+['Har qadam par ek ungli hilti hai — kul O(n). Har jodi check karna O(n²) hota.','big:O(n)|sub:O(n²) ki jagah'],
+],[['Jama kam ho to kaunsi ungli hilti hai?',['R peeche','L aage'],1,'L aage karne se jama barhta hai (sorted hai).']]),
+L('rotated-search','Ghumi Hui Sorted Array','Aadha hissa hamesha sorted hota hai — pehchano kaunsa.','Kitaab ke safhe beech se ghum gaye — phir bhi ek hissa tarteeb mein hai.',[
+['Array: 12, 16, 23, 2, 5, 8 — sorted thi, ghum gayi. <b>5</b> dhoondo.','bars:12,16,23,2,5,8'],
+['Beech = 23. Baayein hissa 12,16,23 sorted hai. 5 us mein nahi — daayein jao.','bars:12,16,23,2,5,8|hi:2'],
+['Daayein: 2, 5, 8 — aam binary search. <b>5 mil gaya.</b>','bars:12,16,23,2,5,8|good:4'],
+],[['Ghumi array mein pehla faisla kya hai?',['Kaunsa aadha sorted hai','Sab se bara kaun hai'],0,'Sorted aadha pehchano, phir dekho target us mein hai ya nahi.']]),
+]},
+{title:'Linked List',blurb:'Dabbe taaron se jude — khiskana khatam, rewiring shuru.',lessons:[
+L('ll-kya','Linked List Kya Hai?','Har dabba agle ka pata rakhta hai.','Khazane ka naqsha: har parchi par agle parchi ki jagah likhi hai. Kataar nahi, silsila hai.',[
+['Har <b>node</b> mein value + agle node ka pata (next).','nodes:10,20,30|hi:0'],
+['Pehla node <b>head</b> hai. Aakhri ka next = null (khatam).','nodes:10,20,30|hi:2'],
+['Index nahi hai — teesre node tak pohanchna hai to pehle do se guzarna parega. Pohanch <b>O(n)</b>.','nodes:10,20,30|hi:0,1,2'],
+['Faida: beech mein jorna/nikalna sirf taar badalna hai — khiskana nahi.','big:Taar badlo|sub:Khiskana khatam'],
+],[['Linked list mein index 5 par seedha ja sakte hain?',['Haan','Nahi, silsile se guzarna parega'],1,'Har node sirf agle ko janta hai — chalna parega.']]),
+L('ll-insert','Insert Aur Delete','Do taar badlo, kaam khatam — O(1).','Silsile mein naya moti ghusana: ek taar kholo, moti lagao, taar jor do.',[
+['20 ke baad <b>25</b> ghusana hai. Naya node banao.','nodes:10,20,30|hi:1'],
+['Naye node ka next = 30. Phir 20 ka next = 25. <b>Tarteeb matter karti hai</b> — ulta karo to silsila kho jayega.','nodes:10,20,25,30|good:2'],
+['Delete: 20 nikalna hai to 10 ka next seedha 25 par kar do. 20 akela reh gaya.','nodes:10,25,30|good:1'],
+],[['Insert mein pehle kaunsa taar jorna chahiye?',['Purane node ka','Naye node ka agle ki taraf'],1,'Pehle naye ko aage se joro, warna baaki silsila kho jayega.']]),
+L('ll-reverse','List Ulti Karo','Teer ulta karte jao — classic interview sawal.','Ek-tarfa gali ke teer ulta karna: har node ka next peeche ki taraf.',[
+['List: 1 → 2 → 3. Teen ungliyan: <b>prev, curr, next</b>.','nodes:1,2,3|hi:0'],
+['1 ka teer ulta: 1 → null. Ab curr = 2.','nodes:1,2,3|hi:1'],
+['2 ka teer 1 ki taraf. Phir 3 ka teer 2 ki taraf.','nodes:3,2,1|good:0,1,2'],
+['Ho gaya: <b>3 → 2 → 1</b>. Ek chakkar, O(n), koi extra jagah nahi.','big:3 → 2 → 1|sub:Teer ulta, kaam khatam'],
+],[['Reverse mein next pehle yaad kyun karte hain?',['Tez hota hai','Teer badalte hi aage ka rasta kho jayega'],1,'Aage ka pata pehle sambhalo, phir teer ulta karo.']]),
+L('fast-slow','Fast Aur Slow Ungli','Ek ungli dugni raftaar — beech aur chakkar dono pakro.','Do daurhne wale: tez wala dugna bhage to beech ka pata bhi milta hai, gol chakkar bhi.',[
+['List ka <b>beech</b> dhoondna hai, lambai maloom nahi. Slow 1 qadam, fast 2 qadam.','nodes:10,20,30,40,50|hi:0'],
+['Slow 20 par, fast 30 par. Phir slow 30, fast 50 (aakhir).','nodes:10,20,30,40,50|hi:2,4'],
+['Fast aakhir par — <b>slow beech (30) par hai</b>. Ek hi chakkar mein beech mil gaya.','nodes:10,20,30,40,50|good:2'],
+['List mein gol chakkar (cycle) ho to fast slow ko peeche se aa milega — cycle pakra gaya.','big:Fast mile Slow se|sub:= cycle hai'],
+],[['Fast dugna bhage to slow kahan hota hai jab fast aakhir par ho?',['Shuru par','Beech mein'],1,'Fast poora safar, slow aadha — beech.']]),
+]},
+{title:'Hash Table',blurb:'Naam se seedha dabba — O(1) lookup ka raaz.',lessons:[
+L('hash-kya','Hash Table Kya Hai?','Key ko number mein badlo, wahi dabbe ka number hai.','Library mein kitaab ka code: code dekho, seedha shelf par jao — poori library nahi chhan-ni.',[
+['Key <b>"Ali"</b> ko hash function number mein badalta hai, masalan 3.','boxes:Key=Ali;Hash=3|hi:1'],
+['Dabba number 3 mein Ali ka record rakh do.','boxes:Dabba 0=—;Dabba 1=—;Dabba 2=—;Dabba 3=Ali|good:3'],
+['Dhoondna hai to phir hash karo — seedha dabba 3. <b>O(1) lookup!</b>','big:Hash → Dabba|sub:Seedhi pohanch, O(1)'],
+],[['Hash table mein lookup kitna tez hai?',['O(n)','O(1) ausatan'],1,'Key se dabba seedha milta hai — size se farq nahi.']]),
+L('collisions','Collision — Ek Dabba, Do Key','Do key ek hi dabbe mein aa jayen to?','Do mehmaanon ko ek hi kamra mil gaya — kamre ke andar chhoti kataar bana lo.',[
+['"Ali" ka hash 3, "Sara" ka bhi 3 aa gaya — <b>collision</b>!','boxes:Dabba 3=Ali;Nayi key=Sara (hash 3)|bad:0'],
+['Hal: dabbe ke andar chhoti linked list — Ali → Sara.','boxes:Dabba 3=Ali → Sara|good:0'],
+['Acha hash keys ko barabar phailata hai, to kataaren chhoti rehti hain. Worst case sab ek dabbe mein — O(n).','big:Acha hash = phailao|sub:Bura hash = lambi kataar'],
+],[['Collision ka aam hal kya hai?',['Key phenk do','Dabbe mein chhoti list bana lo'],1,'Chaining — dabbe ke andar silsila.']]),
+L('hashmap-frequency','HashMap Se Ginna','Frequency, jodi, dohra — sab hash map se.','Beginner mein banana ginna tha — ab dabbe khud bante hain, key harf hai.',[
+['"banana" ginna hai. b aaya — map mein b=1.','boxes:b=1|hi:0'],
+['a aaya — a=1. n aaya — n=1. a phir — a=2.','boxes:b=1;a=2;n=1|hi:1'],
+['Aakhir: <b>a=3, n=2, b=1</b>. Ek chakkar, O(n).','boxes:b=1;a=3;n=2|good:1'],
+['Two-sum jodi bhi aise hi: har number ke liye "chahiye wala" map mein dekho — O(n).','big:Map mein dekho|sub:Har jodi check karne ki zaroorat nahi'],
+],[['Frequency ginna hash map se kitna kaam hai?',['O(n²)','O(n) — ek chakkar'],1,'Har harf ek dafa, dabba seedha milta hai.']]),
+L('set-dedup','Set — Dohra Khatam','Set mein har cheez sirf ek dafa.','Mehmaanon ki list mein ek naam do dafa nahi likhte — set wahi list hai.',[
+['Numbers: 4, 7, 4, 9, 7. Set mein daalte jao.','boxes:Set={ }|hi:0'],
+['4 gaya, 7 gaya, 4 phir aaya — <b>pehle se hai, nahi gaya</b>.','boxes:Set={4, 7}|bad:0'],
+['Aakhir set = {4, 7, 9}. "Pehle dekha hai?" ka jawab O(1) mein.','boxes:Set={4, 7, 9}|good:0'],
+],[['Set mein 4 do dafa daalne se?',['Do 4 ho jayenge','Ek hi rahega'],1,'Set dohra rakhta hi nahi.']]),
+]},
+{title:'Trees Aur Sorting Aage',blurb:'Shakhon wali soch aur tez sorting.',lessons:[
+L('tree-kya','Tree Kya Hai?','Ek jar, shakhen, patte — khandan ka shajra.','Darakht ulta: jar (root) oopar, shakhen neeche, patte (leaves) aakhir mein.',[
+['<b>Root</b> sab se oopar. Us ke <b>children</b> neeche, un ke children aur neeche.','tree:8,3,10,1,6,9,14|hi:0'],
+['Jin ke children nahi, wo <b>leaves</b> hain: 1, 6, 9, 14.','tree:8,3,10,1,6,9,14|good:3,4,5,6'],
+['Folder ke andar folder, website ka menu, khandan — sab tree hai.','big:Root → Children → Leaves|sub:Har jagah tree hai'],
+],[['Tree mein root kahan hota hai?',['Neeche','Sab se oopar'],1,'Computer ka tree ulta ugta hai — root oopar.']]),
+L('bst','Binary Search Tree','Chhota baayein, bara daayein — har node par yahi usool.','Har mor par faisla: chhota hai to baayein gali, bara hai to daayein.',[
+['Root <b>8</b>. 3 chhota hai — baayein. 10 bara — daayein.','tree:8,3,10|hi:0'],
+['1, 3 se chhota — 3 ke baayein. 6, 3 se bara — 3 ke daayein.','tree:8,3,10,1,6,9,14|hi:4'],
+['<b>6 dhoondo:</b> 8 se chhota → baayein 3. 3 se bara → daayein 6. Mil gaya — sirf 3 qadam!','tree:8,3,10,1,6,9,14|good:4'],
+['Tree santulit (balanced) ho to search O(log n). Ek taraf jhuk jaye to O(n) — is liye balanced trees bante hain.','big:Chhota baayein, bara daayein|sub:Santulit = O(log n)'],
+],[['BST mein 12 kahan jayega (root 8, daayein 10)?',['8 ke baayein','10 ke daayein'],1,'12 > 8 daayein, 12 > 10 phir daayein.']]),
+L('merge-sort','Merge Sort','Aadha kaato, sort karo, jor do — O(n log n).','Tash ke do dhair alag alag tarteeb do, phir ek ek karke milao — milana aasan hai.',[
+['Array aadha kaato: [38, 27] aur [43, 3]. Phir aur aadha — ek ek reh jaye.','bars:38,27,43,3'],
+['Chhote hisse sort karke milao: [27, 38] aur [3, 43].','bars:27,38,3,43|hi:0,2'],
+['Milana: dono ke aage wale compare karo, chhota pehle rakho — 3, phir 27, 38, 43.','bars:3,27,38,43|good:0,1,2,3'],
+['Har level par kul n kaam, level log n — <b>O(n log n)</b>. Bubble se boht tez.','big:O(n log n)|sub:Kaato, sort karo, milao'],
+],[['Merge sort ki speed?',['O(n²)','O(n log n)'],1,'Aadha kaatna log n level, har level n kaam.']]),
+L('quick-sort','Quick Sort','Ek pivot chuno, chhote baayein bare daayein.','Class ko qad ke hisaab se baantna: ek bacha beech mein, chhote ek taraf, bare doosri taraf.',[
+['Pivot = <b>5</b> chuno. Baaki numbers ko baanto.','bars:8,3,5,9,1,4|hi:2'],
+['5 se chhote baayein: 3, 1, 4. Bare daayein: 8, 9. Pivot apni pakki jagah par.','bars:3,1,4,5,8,9|good:3'],
+['Ab dono hisson par wahi chaal — recursion!','bars:1,3,4,5,8,9|good:0,1,2,3,4,5'],
+['Ausatan O(n log n), jagah bhi kam. Pivot bura chuno to O(n²) — is liye darmiyana pivot lete hain.','big:Pivot baantta hai|sub:Phir dono hisse sort'],
+],[['Quick sort mein pivot ki jagah kab pakki hoti hai?',['Aakhir mein','Baantne (partition) ke foran baad'],1,'Partition ke baad pivot apni sahi jagah par hota hai.']]),
+]},
+]};
+
+/* ============ LEVEL 3: EXPERT — bare masle, tez hal ============ */
+const expert={id:'expert',name:'Expert',color:'#c084fc',urdu:'Bare Masle',desc:'Heap, graphs, dynamic programming — interview aur asal software ke hathiyaar.',chapters:[
+{title:'Heap Aur Priority Queue',blurb:'Sab se ahem cheez hamesha oopar.',lessons:[
+L('heap-kya','Heap Kya Hai?','Tree jahan har baap bachon se chhota (min-heap).','Hospital ki emergency: sab se zyada bimar pehle — aane ki tarteeb nahi, ahemiyat ki tarteeb.',[
+['<b>Min-heap:</b> root sab se chhota. Har baap apne bachon se chhota ya barabar.','tree:2,5,3,9,7,8,4|hi:0'],
+['Poora sorted nahi hai — sirf itni tarteeb ke sab se chhota oopar mile.','tree:2,5,3,9,7,8,4|good:0'],
+['Heap array mein rehta hai: node i ke bachay 2i+1 aur 2i+2 par.','big:Heap = array mein tree|sub:Bachay: 2i+1, 2i+2'],
+],[['Min-heap ka root kya hota hai?',['Sab se bara','Sab se chhota'],1,'Root hamesha sab se chhota — yehi heap ka waada hai.']]),
+L('heap-insert','Heap Mein Insert','Neeche lagao, oopar tairta jaye (bubble up).','Naya mareez line ke aakhir mein khara hota hai, zyada bimar hai to aage barhta jata hai.',[
+['<b>1</b> insert karo — aakhir mein lagao.','tree:2,5,3,9,7,8,4,1|hi:7'],
+['Baap 9 se chhota hai — swap. Phir baap 5 se chhota — swap.','tree:2,1,3,9,7,8,4,5|hi:1'],
+['Baap 2 se bhi chhota — swap. <b>1 root par.</b> Sirf O(log n) qadam.','tree:1,2,3,9,7,8,4,5|good:0'],
+],[['Heap insert kitna kaam hai?',['O(n)','O(log n)'],1,'Sirf oopar ki seedhi chadhni hai — tree ki unchai jitna.']]),
+L('heap-extract','Sab Se Chhota Nikalo','Root nikalo, aakhri ko oopar rakho, neeche dhakelo.','Sab se ahem mareez gaya — aakhri wale ko aage bulao, phir ahemiyat se neeche utaro.',[
+['Root <b>1</b> nikalo — ye sab se chhota tha.','tree:1,2,3,9,7,8,4,5|bad:0'],
+['Aakhri (5) ko root par rakho. Bachon (2, 3) se bara hai — chhote bachay 2 se swap.','tree:5,2,3,9,7,8,4|hi:0'],
+['Ab 5 apne bachon (9, 7) se chhota hai — ruk jao. Heap phir sahi.','tree:2,5,3,9,7,8,4|good:0'],
+],[['Extract ke baad aakhri element kahan jata hai?',['Root par, phir neeche sarakta hai','Phenk diya jata hai'],0,'Root ki khaali jagah aakhri se bharti hai, phir bubble down.']]),
+L('top-k','Top K — Heap Ka Kamal','Lakhon mein se sab se bare 10 — poora sort kyun?','Poori class ki list tarteeb dene ki zaroorat nahi, sirf pehle 10 chahiye — chhota heap rakho.',[
+['Sab se bare <b>3</b> chahiye. Size 3 ka min-heap rakho.','boxes:Heap (size 3)={ }|hi:0'],
+['Numbers aate jayen: heap bhara ho aur naya number root se bara ho to root nikalo, naya daalo.','boxes:Heap={7, 9, 12};Naya=15|hi:1'],
+['Aakhir heap mein wahi 3 hain jo sab se bare thay. Kaam: <b>O(n log k)</b>.','boxes:Top 3={9, 12, 15}|good:0'],
+],[['Top-k ke liye heap ka size kitna rakhen?',['n','k'],1,'Sirf k bare rakhne hain — heap bhi k ka.']]),
+]},
+{title:'Graphs — Jaal',blurb:'Sheher aur sarken, dost aur dosti — sab graph hai.',lessons:[
+L('graph-kya','Graph Kya Hai?','Nodes aur un ko jorne wale edges.','Naqsha: sheher nodes hain, sarken edges. Facebook par log nodes, dosti edges.',[
+['Nodes <b>A, B, C, D</b> aur edges un ke beech.','graph:A-B,B-C,C-D,A-D,B-D|hi:A'],
+['Har node ke parosi (neighbours) ki list rakho — <b>adjacency list</b>.','boxes:A=B, D;B=A, C, D;C=B, D;D=A, B, C'],
+['Edge par wazan (distance) bhi ho sakta hai — phir raasta dhoondna Dijkstra ka kaam hai.','big:Node + Edge|sub:Wazan ho to weighted graph'],
+],[['Adjacency list kya rakhti hai?',['Har node ke parosi','Sirf nodes ke naam'],0,'Har node ke saath us ke parosiyon ki list.']]),
+L('bfs','BFS — Lehar Ki Tarah Phailo','Pehle qareebi, phir door — queue se.','Talaab mein pathar: lehar pehle qareeb, phir door tak phailti hai. BFS wahi lehar hai.',[
+['<b>A</b> se shuru. A ko queue mein daalo, visited mark karo.','graph:A-B,A-C,B-D,C-D,D-E|hi:A'],
+['A nikala, us ke parosi <b>B, C</b> queue mein. Ye doosri lehar hai.','graph:A-B,A-C,B-D,C-D,D-E|hi:B,C'],
+['B nikala — parosi D queue mein. C nikala — D pehle se hai, dobara nahi.','graph:A-B,A-C,B-D,C-D,D-E|hi:D'],
+['D nikala — E queue mein. Har node ek dafa: <b>O(V + E)</b>. BFS sab se chhota raasta (edges mein) deta hai.','graph:A-B,A-C,B-D,C-D,D-E|good:E'],
+],[['BFS kis data structure se chalta hai?',['Stack','Queue'],1,'Lehar ki tarteeb queue deti hai — FIFO.'],
+['Visited mark kyun karte hain?',['Rang ke liye','Node dobara queue mein na jaye'],1,'Baghair visited ke chakkar lagta rahega.']]),
+L('dfs','DFS — Gehrai Mein Ghuso','Ek raasta aakhir tak, phir wapas — stack/recursion se.','Bhool-bhulaiya: ek gali aakhir tak jao, band ho to wapas aa kar doosri gali.',[
+['<b>A</b> se shuru, ek parosi pakro: B.','graph:A-B,A-C,B-D,C-D,D-E|hi:B'],
+['B se D, D se E — gehrai mein ghuste jao.','graph:A-B,A-C,B-D,C-D,D-E|hi:E'],
+['E se aage kuch nahi — <b>wapas</b> (backtrack) D par, phir C ki taraf.','graph:A-B,A-C,B-D,C-D,D-E|hi:C'],
+['DFS recursion se banta hai — call stack hi us ka stack hai.','big:Gehrai pehle|sub:Phir wapas'],
+],[['DFS aur BFS ka farq?',['DFS gehrai, BFS lehar','Dono ek hain'],0,'DFS ek raasta aakhir tak, BFS har taraf barabar.']]),
+L('cycle-detection','Cycle Pakro','Ghoom kar wapas aa jao to cycle hai.','Gol chakkar wali gali: chalte chalte wahi mor aa jaye jahan se shuru kiya tha.',[
+['DFS chalao, raaste ke nodes ko <b>"abhi raaste mein"</b> mark karo.','graph:A-B,B-C,C-A,C-D|hi:A'],
+['A → B → C. C ka parosi A hai — aur A abhi raaste mein hai!','graph:A-B,B-C,C-A,C-D|bad:A,C'],
+['Matlab <b>cycle hai</b>: A-B-C-A. Course ki prerequisites mein cycle ho to course kabhi shuru nahi hoga.','big:Cycle mila|sub:Raaste wala node dobara mila'],
+],[['Cycle ka saboot kya hai?',['Node khatam ho gaya','Raaste mein maujood node dobara mil gaya'],1,'Jo node abhi raaste mein hai, us tak wapas pohanchna hi cycle hai.']]),
+]},
+{title:'Graph Ke Raaste',blurb:'Sab se sasta raasta, tarteeb, aur jure hue hisse.',lessons:[
+L('dijkstra','Dijkstra — Sab Se Sasta Raasta','Har dafa sab se qareebi pakka karo — heap ke saath.','Naqshe par sab se qareebi sheher pehle pakka karo, phir us se aage ke faasle taaza karo.',[
+['A se shuru, faasla 0. Parosi: B (4), C (1). Sab se qareebi <b>C</b> pakka.','graph:A-B,A-C,C-B,B-D,C-D|hi:C'],
+['C se B ka raasta: 1 + 2 = 3 — purane 4 se behtar! Faasla taaza karo.','graph:A-B,A-C,C-B,B-D,C-D|hi:B'],
+['Ab B (3) pakka. B se D: 3 + 1 = 4. C se D: 1 + 5 = 6. Behtar 4 hai.','graph:A-B,A-C,C-B,B-D,C-D|good:D'],
+['Heap har dafa sab se qareebi deta hai — kul <b>O(E log V)</b>. Negative wazan par ye nahi chalta.','big:Sab se qareebi pakka|sub:Heap + faasla taaza'],
+],[['Dijkstra kab nahi chalta?',['Bara graph ho','Negative wazan ho'],1,'Negative edge pakke faasle ko jhoota kar sakti hai.']]),
+L('topo-sort','Topological Sort','Pehle ye, phir wo — prerequisites ki tarteeb.','Kapre pehenna: moze pehle, joote baad mein. Course: pehle buniyadi, phir aage wala.',[
+['Kaam: A pehle, phir B aur C, phir D. Teer "pehle" dikhata hai.','graph:A-B,A-C,B-D,C-D|hi:A'],
+['Jis par koi teer nahi aata, wo pehle: <b>A</b>. A nikalo, B aur C azaad.','graph:A-B,A-C,B-D,C-D|hi:B,C'],
+['B, C nikalo — D azaad. Tarteeb: <b>A, B, C, D</b>.','graph:A-B,A-C,B-D,C-D|good:D'],
+['Cycle ho to tarteeb mumkin nahi — pehle cycle check karo.','big:Pehle wala pehle|sub:Cycle = namumkin'],
+],[['Topo sort kab mumkin nahi?',['Graph bara ho','Cycle ho'],1,'Cycle mein har koi kisi ka intezaar karta hai.']]),
+L('union-find','Union-Find','Kaun kis ke group mein hai — foran batao.','Khandan: do log ek hi khandan ke hain ya nahi — har group ka ek sarbarah (root) rakho.',[
+['Har banda apna group: A, B, C, D alag.','boxes:A=A;B=B;C=C;D=D'],
+['<b>Union(A, B)</b> — B ka sarbarah A ban gaya. Union(C, D) — D ka sarbarah C.','boxes:A=A;B=A;C=C;D=C|hi:1,3'],
+['<b>Find(B)</b> = A, Find(D) = C — alag group. Union(A, C) se sab ek.','boxes:A=A;B=A;C=A;D=C|good:0'],
+['Raasta chhota karte jao (path compression) to find taqreeban O(1).','big:Find + Union|sub:Group ka sarbarah dhoondo'],
+],[['Find kya batata hai?',['Group ka sarbarah (root)','Group ka size'],0,'Sarbarah ek ho to group ek hai.']]),
+L('graph-choose','Kaunsa Graph Algorithm?','Sawal ki shakal se tool pehchano.','Har taale ki apni chaabi — pehle taala dekho.',[
+['Edges gin kar chhota raasta → <b>BFS</b>. Wazan wala raasta → <b>Dijkstra</b>.','boxes:Baghair wazan=BFS;Wazan ke saath=Dijkstra|hi:0,1'],
+['Tarteeb chahiye → <b>topo sort</b>. Group jorne hain → <b>union-find</b>.','boxes:Tarteeb=Topo;Group=Union-Find|hi:0,1'],
+['Pattern pehchanna hi Expert ki pehchan hai.','big:Sawal → Tool|sub:Shakal pehchano'],
+],[['Wazan wale graph mein sasta raasta?',['BFS','Dijkstra'],1,'Wazan ho to Dijkstra, warna BFS kaafi hai.']]),
+]},
+{title:'Dynamic Programming — Buniyad',blurb:'Jawab yaad rakho, dohra kaam khatam karo.',lessons:[
+L('memoization','Memoization','Ek dafa hisaab, hamesha yaad.','Wahi sawal dobara aaye to notebook se jawab dekho — dobara hisaab kyun?',[
+['fib(5) mein fib(3) baar baar hisaab ho raha tha — O(2ⁿ).','tree:5,4,3,3,2,2,1|bad:2,3'],
+['Notebook (map) rakho: fib(3) pehli dafa hisaab karke <b>likh lo</b>.','boxes:Notebook=fib(3)=2|good:0'],
+['Dobara fib(3) chahiye — notebook se 2 uthao, hisaab nahi.','boxes:Notebook=fib(2)=1, fib(3)=2, fib(4)=3|good:0'],
+['Ab har fib ek dafa — <b>O(n)</b>. Yehi DP ka dil hai: dohra masla + yaad.','big:O(2ⁿ) → O(n)|sub:Sirf yaad rakhne se'],
+],[['Memoization kab kaam karti hai?',['Masla har dafa naya ho','Wahi chhote masle dohrate hon'],1,'Dohra masla ho tabhi yaad rakhna faida deta hai.']]),
+L('tabulation','Tabulation — Table Bharo','Chhote se bare ki taraf, table bharte jao.','Seedhi ke qadam: pehla, doosra, phir har qadam pichlon se banta hai.',[
+['fib table: fib(0)=0, fib(1)=1 likh lo.','boxes:fib(0)=0;fib(1)=1|hi:0,1'],
+['fib(2) = 0+1 = 1. fib(3) = 1+1 = 2. fib(4) = 1+2 = 3.','boxes:fib(2)=1;fib(3)=2;fib(4)=3|hi:2'],
+['fib(5) = 2+3 = <b>5</b>. Recursion nahi, stack nahi — sirf table.','boxes:fib(5)=5|good:0'],
+],[['Tabulation kis taraf chalti hai?',['Bare se chhote','Chhote se bare'],1,'Chhote jawab pehle, un se bare bante hain.']]),
+L('climbing-stairs','Seedhi Chadhna','1 ya 2 qadam — kitne tareeqe?','Seedhi par har qadam par faisla: ek seedhi ya do. Tareeqe ginna DP hai.',[
+['5 seedhiyan. Aakhri qadam ya 4 se (1 qadam) ya 3 se (2 qadam).','boxes:ways(5)=ways(4)+ways(3)|hi:0'],
+['ways(1)=1, ways(2)=2. Phir ways(3)=3, ways(4)=5.','boxes:ways(1)=1;ways(2)=2;ways(3)=3;ways(4)=5'],
+['ways(5) = 5 + 3 = <b>8 tareeqe</b>. Ye Fibonacci hi hai, naye kapron mein!','boxes:ways(5)=8|good:0'],
+],[['ways(6) kitna hoga? (ways(5)=8, ways(4)=5)',['11','13','10'],1,'8 + 5 = 13 — har jawab pichle do ka jama.']]),
+L('coin-change','Coin Change','Kam se kam sikke mein raqam banao.','Dukaandaar khulla deta hai — kam sikke, zyada aasani. Lalach (greedy) hamesha kaam nahi karta, DP karta hai.',[
+['Sikke: 1, 3, 4. Raqam <b>6</b>. Greedy: 4+1+1 = 3 sikke. Behtar: 3+3 = 2!','boxes:Greedy=4+1+1 (3 sikke);Behtar=3+3 (2 sikke)|good:1'],
+['DP table: har raqam ke liye kam se kam sikke. dp[0]=0.','boxes:dp[0]=0;dp[1]=1;dp[2]=2;dp[3]=1'],
+['dp[4]=1, dp[5]=2 (4+1 ya 3+... ), dp[6] = dp[3]+1 = <b>2</b>.','boxes:dp[4]=1;dp[5]=2;dp[6]=2|good:2'],
+],[['Coin change mein greedy kyun fail hota hai?',['Sikke kam hain','Bara sikka pehle lena hamesha behtar nahi'],1,'4 pehle lene se 3 sikke lage, 3+3 se 2 — lalach dhoka de sakta hai.']]),
+]},
+{title:'Trees Aage',blurb:'Traversal, trie aur segment tree.',lessons:[
+L('traversal','Tree Traversal','Inorder, preorder, postorder — ghoomne ki tarteeb.','Khandan se milna: pehle bare, pehle bachay, ya darmiyan — har tarteeb ka apna kaam.',[
+['Tree: root 8, baayein 3, daayein 10. <b>Inorder</b>: baayein, root, daayein → 3, 8, 10 — sorted!','tree:8,3,10,1,6,9,14|hi:3'],
+['<b>Preorder</b>: root pehle — tree copy karne ke liye. <b>Postorder</b>: root aakhir — tree mitane ke liye.','tree:8,3,10,1,6,9,14|hi:0'],
+['BST ka inorder hamesha sorted deta hai — ye jaadu nahi, usool ka natija hai.','big:Inorder = Sorted|sub:BST par'],
+],[['BST ko sorted list mein badalna ho to?',['Preorder','Inorder'],1,'Baayein-root-daayein sorted tarteeb deta hai.']]),
+L('trie','Trie — Harfon Ka Tree','Dictionary ki tarah — har harf ek qadam.','Phone ki autocomplete: "pak" likho, "Pakistan" khud aa jata hai — trie ka kamaal.',[
+['Lafz daalo: <b>cat, car, card</b>. c → a tak raasta mushtarak hai.','boxes:c → a → t (cat)|hi:0'],
+['a se shakhen: t (cat), r (car), r ke aage d (card).','boxes:c → a → r → d (card)|good:0'],
+['"ca" se shuru hone wale lafz? c-a tak jao, neeche sab jawab hain. Search O(lafz ki lambai).','big:Prefix = raasta|sub:Autocomplete ka raaz'],
+],[['Trie mein search ka waqt kis par hai?',['Kul lafzon par','Lafz ki lambai par'],1,'Har harf ek qadam — kul lafz kitne bhi hon.']]),
+L('segment-tree','Segment Tree','Range ka jama/min — O(log n) mein.','Sheher ko mohallon mein baanto: har mohalle ka total pehle se maloom ho to sheher ka total foran.',[
+['Array: 2, 5, 1, 4. Poora jama = 12 root par.','tree:12,7,5,2,5,1,4|hi:0'],
+['Range [1..2] ka jama: 5 + 1 = 6 — do nodes se mil gaya, poori array nahi dekhi.','tree:12,7,5,2,5,1,4|good:4,5'],
+['Ek value badlo to sirf oopar ki seedhi taaza karo — O(log n).','big:Range query O(log n)|sub:Update bhi O(log n)'],
+],[['Segment tree kis kaam aata hai?',['Sorting','Range ke sawal tez jawab'],1,'Range sum/min/max bar bar poochna ho to segment tree.']]),
+L('balanced-tree','Balanced Tree','Jhuka tree sust, santulit tez — khud ko theek rakhta hai.','Ek taraf jhuka darakht girta hai; santulit darakht har taraf barabar barhta hai.',[
+['Sorted numbers BST mein daalte jao: 1, 2, 3, 4 — tree ek line ban gaya!','nodes:1,2,3,4|bad:0,1,2,3'],
+['Search ab O(n) hai — linked list jaisa sust.','big:O(n) — kharab|sub:Jhuka tree = sust'],
+['AVL/Red-Black tree har insert par khud ko ghuma (rotate) kar santulit rakhte hain — hamesha O(log n).','big:Khud santulit|sub:Hamesha O(log n)'],
+],[['BST kab sust ho jata hai?',['Numbers zyada hon','Sorted tarteeb mein daalne se ek taraf jhuk jaye'],1,'Jhukao hi dushman hai — balanced tree use rokta hai.']]),
+]},
+{title:'Techniques',blurb:'Sliding window, prefix sums, greedy, backtracking.',lessons:[
+L('sliding-window','Sliding Window','Khirki sarakti jaye, hisaab saath chale.','Chalti train ki khirki: manzar badalta hai lekin khirki ka size wahi rehta hai.',[
+['Array mein lagataar <b>3 numbers</b> ka sab se bara jama chahiye: 2, 1, 5, 1, 3, 2.','bars:2,1,5,1,3,2|hi:0,1,2'],
+['Pehli khirki: 2+1+5 = 8. Khirki sarakao: 2 nikla, 1 aaya → 8-2+1 = 7.','bars:2,1,5,1,3,2|hi:1,2,3'],
+['Phir 5+1+3 = 9 — sab se bara. Har qadam O(1), kul O(n).','bars:2,1,5,1,3,2|good:2,3,4'],
+],[['Sliding window mein har qadam par kya hota hai?',['Poora jama dobara','Ek nikla, ek aaya — jama taaza'],1,'Yahi chaal O(n²) ko O(n) banati hai.']]),
+L('prefix-sums','Prefix Sums','Pehle se jama rakho, range ka jawab ek ghatao mein.','Bijli ka meter: mahine ka kharcha = aaj ki reading − mahine pehle ki.',[
+['Array: 3, 1, 4, 1, 5. Prefix: 0, 3, 4, 8, 9, 14 — har jagah tak ka jama.','boxes:prefix=0, 3, 4, 8, 9, 14|hi:0'],
+['Range [1..3] ka jama: prefix[4] − prefix[1] = 9 − 3 = <b>6</b> (1+4+1).','boxes:Jawab=9 − 3 = 6|good:0'],
+['Ek dafa table, phir har range sawal O(1).','big:Range jama O(1)|sub:Ek ghatao, jawab hazir'],
+],[['Prefix sums se range jama kitna kaam hai?',['O(n)','O(1)'],1,'Do prefix values ka farq hi jawab hai.']]),
+L('greedy','Greedy — Lalach Kab Sahi?','Har qadam par behtareen chunna — kabhi sahi, kabhi dhoka.','Pahar chadhna: har qadam ooncha rasta — kabhi choti, kabhi band gali.',[
+['Kaam chunna hai, waqt mehdood. <b>Sab se pehle khatam hone wala</b> kaam pehle lo — ye greedy sahi hai.','boxes:Kaam A=9-10;Kaam B=9-12;Kaam C=10-11|good:0'],
+['Coin change mein greedy fail hua tha — wahan DP chahiye tha.','boxes:Coin change=Greedy fail, DP sahi|bad:0'],
+['Greedy tab sahi jab chhota behtareen faisla bare behtareen tak le jaye — saboot zaroori hai.','big:Greedy + Saboot|sub:Baghair saboot, dhoka mumkin'],
+],[['Activity selection mein greedy chaal kya hai?',['Sab se lamba kaam pehle','Sab se pehle khatam hone wala pehle'],1,'Jaldi khatam = zyada kaam ki jagah.']]),
+L('backtracking','Backtracking','Raasta try karo, band ho to wapas — N-Queens, Sudoku.','Bhool-bhulaiya mein chalk se nishan: band gali se wapas aa kar doosra mor.',[
+['4×4 board par 4 queens — koi ek doosri ko na mare. Pehli queen rakho.','grid:4x4:Q,.,.,.,.,.,.,.,.,.,.,.,.,.,.,.|hi:0'],
+['Doosri queen aisi jagah jahan pehli ka hamla na ho. Phans jao to <b>wapas</b> ja kar pehli ki jagah badlo.','grid:4x4:Q,.,.,.,.,.,Q,.,.,.,.,.,.,.,.,.|hi:6'],
+['Har nakami par ek qadam wapas — yehi backtracking hai. Sudoku solver bhi yehi karta hai.','big:Try → Phanso → Wapas|sub:Har raasta aazmao, aqal se'],
+],[['Backtracking kab wapas jata hai?',['Har qadam par','Raasta band/nakam ho jaye tab'],1,'Nakami par pichla faisla badlo — yehi is ki pehchan hai.']]),
+]},
+]};
+
+/* ============ LEVEL 4: PRO — ustaadon wala kaam ============ */
+const pro={id:'pro',name:'Pro',color:'#f5c451',urdu:'Ustaad',desc:'DP aage, string algorithms, MST, system soch — jahan Beginner ka safar Pro par khatam hota hai.',chapters:[
+{title:'Dynamic Programming — Aage',blurb:'Grid, knapsack, LCS — DP ke bare masle.',lessons:[
+L('grid-paths','Grid Paths','Sirf daayein ya neeche — kitne raaste?','Sheher ki galiyan: har mor par do chunao. Har khaane tak ke raaste = oopar wale + baayein wale.',[
+['3×3 grid, shuru oopar-baayein, manzil neeche-daayein. Pehli kataar/column mein sirf 1 raasta.','grid:3x3:1,1,1,1,?, ?,1,?,?|hi:0'],
+['Beech wala khaana: oopar (1) + baayein (1) = 2 raaste.','grid:3x3:1,1,1,1,2,3,1,3,?|hi:4'],
+['Aakhri khaana: 3 + 3 = <b>6 raaste</b>. Table bharna hi DP hai.','grid:3x3:1,1,1,1,2,3,1,3,6|good:8'],
+],[['Grid DP ka usool?',['Har khaana = oopar + baayein','Har khaana = oopar × baayein'],0,'Raaste dono taraf se aate hain — jama hote hain.']]),
+L('knapsack','Knapsack — Bag Bharna','Wazan mehdood, qeemat zyada se zyada.','Safar ka bag: har cheez ka wazan aur faida. Kya rakhen, kya chhoren — DP har chunao aazmata hai.',[
+['Bag ki gunjaish 5. Cheezein: A (wazan 2, qeemat 3), B (3, 4), C (4, 5).','boxes:A=w2 q3;B=w3 q4;C=w4 q5|hi:0,1,2'],
+['Har cheez par do chunao: <b>lo ya chhoro</b>. DP table har wazan par behtareen qeemat rakhti hai.','boxes:Wazan 0..5 par behtareen qeemat|hi:0'],
+['Behtareen: A + B = wazan 5, qeemat <b>7</b>. C akela 5 deta — kam hai.','boxes:Behtareen=A + B = 7|good:0'],
+],[['Knapsack mein har cheez par faisla?',['Lo ya chhoro','Hamesha lo'],0,'Dono chunao aazma kar behtar rakho — yehi DP hai.']]),
+L('lcs','LCS — Mushtarak Silsila','Do strings mein sab se lamba mushtarak hissa.','Do doston ki pasand ki list — jo cheezein dono mein ek tarteeb se aayen.',[
+['"ABCBD" aur "ACBD" — mushtarak silsila?','boxes:Pehli=ABCBD;Doosri=ACBD|hi:0,1'],
+['Harf mile to 1 + peeche ka jawab, na mile to behtar taraf ka jawab — table bharo.','grid:3x3:0,1,1,1,2,2,1,2,3|hi:8'],
+['LCS = "ACBD" lambai 4. DNA milan, diff tools — sab yehi hai.','big:LCS = 4|sub:Diff ka raaz'],
+],[['LCS mein harf mil jaye to?',['1 + peeche wala jawab','Sifar se shuru'],0,'Mila hua harf silsile mein jama hota hai.']]),
+L('edit-distance','Edit Distance','Ek lafz ko doosra banane mein kitni tabdeeliyan?','Spell-checker: "kitaab" se "kitab" — ek harf kam. Kam tabdeeli = qareebi lafz.',[
+['"cat" ko "cut" banana hai: a ki jagah u — <b>1 tabdeeli</b>.','boxes:cat → cut=1 tabdeeli|hi:0'],
+['Har qadam: joro, mitao, ya badlo — DP sab se kam qadam dhoondta hai.','boxes:Qadam=Joro / Mitao / Badlo|hi:0'],
+['Search engine ki "kya aap ka matlab tha..." yehi hisaab hai.','big:Kam tabdeeli = qareeb|sub:Spell-check ka dil'],
+],[['Edit distance mein kaun se qadam hain?',['Sirf mitana','Jorna, mitana, badalna'],1,'Teen tabdeeliyan, DP kam se kam chunta hai.']]),
+]},
+{title:'Strings — Pro',blurb:'KMP, rolling hash — bare text mein tez talaash.',lessons:[
+L('kmp','KMP — Peeche Mat Jao','Mismatch par jitna mil chuka, us ka faida uthao.','Lafz dhoondte hue har dafa shuru se parhna sust hai — KMP yaad rakhta hai kahan tak mila tha.',[
+['Text mein "ABAB" dhoondna hai. "ABA" mil gaya, agla harf mismatch.','boxes:Text=ABAC...;Pattern=ABAB|bad:0'],
+['Naive tareeqa shuru se dobara. KMP kehta hai: "AB" to pehle se mila hua hai — wahan se aage barho.','boxes:KMP=AB mila hua, aage barho|good:0'],
+['Har harf ek dafa dekha jata hai — <b>O(n + m)</b>.','big:Peeche nahi jana|sub:O(n + m)'],
+],[['KMP ki chaal kya hai?',['Tez parhna','Mile hue hisse ko dobara na parhna'],1,'Prefix ki maloomat mismatch par kaam aati hai.']]),
+L('rolling-hash','Rolling Hash','Khirki ka hash ek qadam mein taaza.','Har khirki ka number: ek harf nikla, ek aaya — poora hisaab dobara nahi, sirf farq.',[
+['Text ki har 4-harfi khirki ka hash banao. Pattern ka hash pehle se maloom.','boxes:Pattern hash=421;Khirki hash=137|hi:0,1'],
+['Khirki sarakao: nikla harf ghatao, naya joro — hash taaza, O(1).','boxes:Nayi khirki hash=421|good:0'],
+['Hash mil jaye to harf-ba-harf tasdeeq karo. Ye Rabin-Karp hai.','big:Hash milao, phir tasdeeq|sub:Rabin-Karp'],
+],[['Rolling hash mein khirki sarakne ka kaam?',['O(m)','O(1)'],1,'Sirf nikla aur aaya harf hisaab mein aata hai.']]),
+L('manacher','Manacher — Saare Palindrome','Har markaz ka phailao ek chakkar mein.','Har harf ko markaz maan kar phailna sust hai — Manacher purane phailao se andaza lagata hai.',[
+['"ababa" mein har jagah palindrome phaila hai.','boxes:a;b;a;b;a|hi:2'],
+['Beech wale ka phailao maloom ho to kinaron ka andaza muft milta hai — aaina wala usool.','boxes:Aaina wala andaza=Muft maloomat|good:0'],
+['Kul O(n) mein sab se lamba palindrome. Pro level ki chaal!','big:O(n) palindrome|sub:Aaine ka faida'],
+],[['Manacher tez kyun hai?',['Computer tez hai','Purana phailao dobara istemal hota hai'],1,'Aaine wali maloomat dohra kaam bachati hai.']]),
+L('suffix-array','Suffix Array Ka Khayal','Saare suffix sort kar do — talaash binary ho jayegi.','Kitaab ka index: har safhe ka pehla lafz tarteeb se — dhoondna aasan.',[
+['"banana" ke suffix: banana, anana, nana, ana, na, a.','boxes:Suffix=6|hi:0'],
+['Sort karo: a, ana, anana, banana, na, nana. Ab koi bhi pattern binary search se milega.','boxes:Sorted=a, ana, anana, banana, na, nana|good:0'],
+['Genome talaash, text compression — suffix structures har jagah hain.','big:Sort suffix|sub:Binary talaash'],
+],[['Suffix array ka faida?',['Jagah kam','Pattern talaash binary search se'],1,'Sorted suffix par binary search chalti hai.']]),
+]},
+{title:'Graphs — Pro',blurb:'MST, Floyd, SCC — jaal ke bare sawal.',lessons:[
+L('kruskal','Kruskal — Sasta Jaal (MST)','Sab se sasti sarken chuno, chakkar na bane.','Gaon jorne hain kam kharche mein: sab se sasti sarak pehle, lekin gol chakkar wali nahi.',[
+['Edges wazan ke hisaab se: A-B (1), B-C (2), A-C (3), C-D (4).','graph:A-B,B-C,A-C,C-D|hi:A'],
+['A-B lo, B-C lo. A-C lene se chakkar bane ga — <b>chhoro</b> (union-find batata hai).','graph:A-B,B-C,A-C,C-D|bad:C'],
+['C-D lo. Kul kharcha 1+2+4 = 7 — sab jure, sab se sasta. Ye <b>MST</b> hai.','graph:A-B,B-C,C-D|good:D'],
+],[['Kruskal mein edge kab chhorte hain?',['Wazan zyada ho','Chakkar ban jaye'],1,'Union-find se check: dono ek group mein hon to chakkar hai.']]),
+L('prim','Prim — Ek Jagah Se Phailo','Jure hue hisse se sab se sasti sarak aage.','Sheher se shuru karo, har dafa sab se sasti sarak se naya gaon joro.',[
+['A se shuru. A se sasti sarak B (1) — B jor lo.','graph:A-B,B-C,A-C,C-D|hi:B'],
+['Jure hue {A, B} se bahar ki sasti sarak: B-C (2) — C jor lo.','graph:A-B,B-C,A-C,C-D|hi:C'],
+['Phir C-D (4). Wahi MST, doosra rasta — heap se O(E log V).','graph:A-B,B-C,C-D|good:D'],
+],[['Prim aur Kruskal ka farq?',['Prim ek hisse se phailta hai, Kruskal har jagah sasti edge leta hai','Koi farq nahi'],0,'Dono MST dete hain, tareeqa alag hai.']]),
+L('floyd','Floyd-Warshall','Har jodi ka sab se sasta raasta — ek saath.','Har sheher se har sheher ka faasla: beech wala sheher badal badal kar behtar raasta aazmao.',[
+['Faaslon ki table rakho. Har node ko "beech wala" bana kar dekho: kya is se guzar kar raasta sasta hota hai?','grid:3x3:0,4,9,4,0,2,9,2,0|hi:2'],
+['A→C seedha 9, lekin A→B→C = 4+2 = 6 — table taaza karo.','grid:3x3:0,4,6,4,0,2,6,2,0|good:2'],
+['Har beech wale ke baad table pakki. Kaam O(V³) — chhote graph ke liye.','big:Har jodi, har beech wala|sub:O(V³)'],
+],[['Floyd kab theek hai?',['Lakhon nodes','Chhota graph, har jodi ka jawab chahiye'],1,'V³ bare graph par boht sust hai.']]),
+L('scc','SCC — Mazboot Group','Jahan har koi har kisi tak pohanch sake.','Doston ka group jahan har banda har bande tak raasta rakhta hai — mazboot jamaat.',[
+['Teer wale graph mein A→B→C→A ek chakkar hai — ye ek SCC hai.','graph:A-B,B-C,C-A,C-D|hi:A,B,C'],
+['D akela hai — wapas aane ka raasta nahi.','graph:A-B,B-C,C-A,C-D|hi:D'],
+['Kosaraju/Tarjan ek-dohre chakkar mein saare SCC nikal dete hain.','big:Har koi, har kisi tak|sub:= ek SCC'],
+],[['SCC ki shart kya hai?',['Sab jure hon','Har node se har node tak raasta ho'],1,'Dono taraf pohanch hi mazbooti hai.']]),
+]},
+{title:'Data Structures — Pro',blurb:'Fenwick, LRU cache, Bloom filter.',lessons:[
+L('fenwick','Fenwick Tree','Prefix jama aur update — dono O(log n), kam code.','Segment tree ka chhota bhai: kam jagah, wahi taaqat, code chhota.',[
+['Har index apne hisse ka jama rakhta hai — hisse ki lambai index ke aakhri 1-bit se.','boxes:Index=1, 2, 3, 4, 5, 6, 7, 8|hi:3'],
+['Prefix jama: chand hisse jor do — O(log n) hisse.','boxes:prefix(6)=hissa 6 + hissa 4|good:0'],
+['Update: oopar wale hisson ko taaza karo — O(log n).','big:Kam code, wahi taaqat|sub:O(log n) dono taraf'],
+],[['Fenwick segment tree se behtar kab hai?',['Range min chahiye','Sirf prefix jama aur update chahiye'],1,'Prefix jama ke liye Fenwick chhota aur tez hai.']]),
+L('lru-cache','LRU Cache','Jagah kam — jo sab se purana istemal hua, wo nikalo.','Mez par jagah kam: jo kitaab sab se arse se nahi khuli, wo almari mein wapas.',[
+['Cache size 3: A, B, C rakhe hain. A istemal hua — A sab se naya ban gaya.','queue:B,C,A|hi:2'],
+['D aaya, jagah nahi — sab se purana <b>B</b> nikla, D aaya.','queue:C,A,D|good:2'],
+['Hash map + doubly linked list se har kaam O(1). Browser cache yehi hai.','big:Map + List = O(1)|sub:Purana nikalo, naya rakho'],
+],[['LRU mein kaun nikalta hai?',['Sab se naya','Sab se purana istemal wala'],1,'Least Recently Used — naam hi jawab hai.']]),
+L('bloom-filter','Bloom Filter','"Shayad hai" ya "pakka nahi" — kam jagah mein.','Darwaze par chowkidar: "ye banda pehle aaya hai?" — kabhi kabhi galat haan, kabhi galat na nahi.',[
+['Har cheez ko chand hash se bit-array mein nishan lagao.','boxes:Bits=0 1 0 1 1 0 0 1|hi:1,3,4,7'],
+['Check: saare nishan maujood hon to "shayad hai". Ek bhi na ho to <b>"pakka nahi"</b>.','boxes:Natija=Shayad hai / Pakka nahi|hi:0'],
+['Database pehle Bloom se poochta hai — "pakka nahi" par mehenga check bach jata hai.','big:Pakka nahi, ya shayad|sub:Kam jagah, tez jawab'],
+],[['Bloom filter kab galat ho sakta hai?',['"Nahi hai" kehne mein','"Shayad hai" kehne mein'],1,'Galat haan mumkin hai, galat na kabhi nahi.']]),
+L('lazy-segment','Lazy Propagation','Range update ko taal do — zaroorat par lagao.','Poori class ko ek saath number dene hon to har bache ke paas na jao — register par note laga do.',[
+['Range [0..7] mein sab ko +5. Har node par jaana sust hai.','tree:0,0,0,0,0,0,0,0,0,0,0,0,0,0,0|hi:0'],
+['Root par <b>lazy note</b>: "+5 baaki hai". Kaam khatam — O(1) mein note lag gaya.','boxes:Root note=+5 baaki|good:0'],
+['Jab koi neeche jaye, note raaste mein dhakel do. Range update bhi O(log n).','big:Note lagao, kaam taalo|sub:Range update O(log n)'],
+],[['Lazy note kab lagta hai asal mein?',['Foran har node par','Jab us hisse ki zaroorat pare'],1,'Taalna hi chaal hai — zaroorat par dhakelo.']]),
+]},
+{title:'Maths Aur Bits',blurb:'Bit tricks, GCD, sieve, fast power.',lessons:[
+L('bit-tricks','Bit Tricks','0 aur 1 ki duniya ke shortcut.','Switchon ki kataar: har switch on/off. Computer ki asal zuban yehi hai.',[
+['Number 5 = 101. Aakhri bit 1 hai — <b>odd</b> hai. n & 1 se foran pata.','boxes:5 = 101;n & 1 = 1 (odd)|hi:1'],
+['n & (n-1) sab se daayein wala 1 mita deta hai — power of two check: ek hi 1 bacha to power of two.','boxes:8 = 1000;8 & 7 = 0 → power of two|good:1'],
+['XOR ki chaal: a ^ a = 0. Jodi walon mein akela number XOR se nikal aata hai.','big:XOR: jodi gayab|sub:Akela reh jata hai'],
+],[['[4, 1, 4, 7, 1] mein akela number XOR se?',['4','7','1'],1,'4^4=0, 1^1=0, bacha 7.']]),
+L('gcd','GCD — Euclid Ka Tareeqa','Bara masla, baaqi (remainder) se chhota karo.','Do rassiyon ko barabar tukron mein kaatna: sab se bara tukra jo dono ko poora kaate.',[
+['gcd(48, 18): 48 % 18 = 12. Ab gcd(18, 12).','boxes:gcd(48,18)=gcd(18,12)|hi:0'],
+['18 % 12 = 6. gcd(12, 6): 12 % 6 = 0 — jawab <b>6</b>.','boxes:gcd(12,6)=6|good:0'],
+['2300 saal purana algorithm, aaj bhi sab se tez.','big:Baaqi lo, dohrao|sub:Euclid, 300 BC'],
+],[['gcd(20, 15) kitna hai?',['5','10','3'],0,'20%15=5, 15%5=0 — jawab 5.']]),
+L('sieve','Sieve — Prime Chhano','Prime nahi hain, un ko kaat-te jao.','Chhalni: bareek cheezein gir jati hain, moti reh jati hain. Prime reh jate hain.',[
+['2 se 20 tak likho. 2 prime hai — 2 ke saare multiple kaat do.','boxes:2,3,5,7,9,11,13,15,17,19|hi:0'],
+['3 prime — 3 ke multiple kaato (9, 15 gaye). 5, phir 7...','boxes:2,3,5,7,11,13,17,19|good:0,1,2,3'],
+['Bache hue sab prime hain. n tak ke prime O(n log log n) mein.','big:Kaato, prime bacha|sub:Sieve of Eratosthenes'],
+],[['Sieve mein pehle kis ke multiple kaatte hain?',['Sab se bare ke','2 ke — sab se chhote prime ke'],1,'Chhote prime se shuru karke oopar jao.']]),
+L('fast-power','Fast Power','2^100 — 100 dafa zarb nahi, sirf ~7.','Aadha kaatne ki chaal phir se: taaqat aadhi karo, jawab ka square lo.',[
+['2^10 chahiye. 2^10 = (2^5)². 2^5 = 2 × (2^2)²...','boxes:2^10=(2^5)²|hi:0'],
+['Har qadam taaqat aadhi — 10 ke liye sirf ~4 zarb. 100 ke liye ~7.','boxes:Zarb=~7 (100 ki jagah)|good:0'],
+['Modular hisaab ke saath ye cryptography ki buniyad hai.','big:Taaqat aadhi, square|sub:O(log n) zarb'],
+],[['2^64 fast power se takreeban kitne zarb?',['64','6-7'],1,'Har qadam aadha: 64→32→16→8→4→2→1.']]),
+]},
+{title:'System Soch — Aakhri Manzil',blurb:'Trade-off, cache, rate limiter — Pro ki asal pehchan.',lessons:[
+L('tradeoff','Trade-Off Soch','Waqt vs jagah — har faisle ki qeemat hai.','Tez gaari zyada petrol peeti hai. Algorithm mein bhi: tez jawab, zyada memory.',[
+['Memoization: waqt bacha, memory lagi. Bina yaad: memory bachi, waqt gaya.','boxes:Yaad rakho=Tez, memory zyada;Bhool jao=Sust, memory kam|hi:0,1'],
+['Pro pehle poochta hai: data kitna bara? Sawal kitne? Memory kitni? Phir tool chunta hai.','boxes:Sawal=Data? Sawal? Memory?|hi:0'],
+['Sahi jawab hamesha "it depends" se shuru hota hai — phir wajah di jati hai.','big:It depends + wajah|sub:Pro ki pehchan'],
+],[['Interview mein behtareen jawab ki shuruaat?',['Hamesha yehi algorithm','Data aur sharton par hai — phir wajah'],1,'Trade-off samajhna hi asal skill hai.']]),
+L('cache-design','Cache Design','Tez jagah mein ahem cheez — LRU + hash map.','Dukaan ka counter: zyada bikne wali cheez haath ke paas, baaki godam mein.',[
+['Cache size mehdood, sawal lakhon. Hash map se O(1) talaash.','boxes:Map=Key → Node|hi:0'],
+['Tarteeb linked list rakhti hai — istemal par aage, purana peeche se bahar (LRU).','queue:Purana,Naya|hi:1'],
+['Beginner ke stack/queue se Pro ka cache — safar mukammal hua.','big:Map + List|sub:Do purane tools, naya kamaal'],
+],[['LRU cache mein hash map ka kaam?',['Tarteeb rakhna','O(1) talaash'],1,'Map talaash deta hai, list tarteeb.']]),
+L('rate-limiter','Rate Limiter','Har user ko mehdood darkhwastein — sliding window se.','Darwaze par guard: ek minute mein 100 se zyada dafa aao to roko.',[
+['Har user ki darkhwaston ke waqt queue mein rakho.','queue:10:00:01,10:00:20,10:00:45|hi:0'],
+['Nayi darkhwast par purani (1 minute se purani) queue se nikalo — sliding window!','queue:10:00:20,10:00:45,Nayi|good:2'],
+['Queue mein 100 se zyada hon to roko. Expert ki technique, Pro ka system.','big:Sliding window + Queue|sub:Asal system, purane tools'],
+],[['Rate limiter mein kaunsi technique lagi?',['Binary search','Sliding window'],1,'Waqt ki khirki sarakti hai — purani darkhwastein girti hain.']]),
+L('final-challenge','Aakhri Manzil — Pro','Ungli pakad kar chale thay, ab khud daur sakte ho.','Beginner mein dabba aur kataar seekhi thi — aaj cache aur graph ke ustaad ho.',[
+['Yaad karo: variable ka dabba, array ki kataar, stack ki plates — sab yahin se shuru hua tha.','boxes:Beginner=Dabba, Array, Stack|hi:0'],
+['Standard ne recursion aur hash diya, Expert ne graph aur DP, Pro ne system soch.','boxes:Standard=Recursion, Hash;Expert=Graph, DP;Pro=System soch|good:2'],
+['Ab asal kaam: roz ek masla, pattern pehchano, dry run karo. <b>Tum Pro ho — ab practice tumhe ustaad banayegi.</b>','big:Beginner → Pro|sub:Safar mukammal, practice jaari'],
+],[['Pro ki sab se bari pehchan kya hai?',['Saare algorithm yaad','Pattern pehchanna aur trade-off samajhna'],1,'Yaad karna nahi, pehchanna aur chunna asal skill hai.'],
+['Naya masla aaye to pehla qadam?',['Code likhna','Pattern pehchanna, dry run karna'],1,'Soch pehle, code baad mein — Beginner ka pehla sabak, Pro ka aakhri bhi.']]),
+]},
+]};
+const LEVELS=[beginner,standard,expert,pro];
+
+const ARENA=[{"chapter":"Foundations","game":"Growth Duel","tier":"Warm-up","tagline":"Big-O ko timer khatam honay se pehle pehchano.","pick":5,"seconds":22,"questions":[{"q":"An algorithm takes about 1,000 steps for n = 1,000. For n = 2,000 it takes about 2,000. Which growth is this?","options":["O(1)","O(log n)","O(n)","O(n²)"],"answer":"O(n)","why":"Doubling the input doubles the work — that is linear growth.","revise":"big-o"},{"q":"You double the input and the running time becomes roughly 4× longer. Which is it?","options":["O(log n)","O(n)","O(n²)","O(2ⁿ)"],"answer":"O(n²)","why":"(2n)² = 4n², so twice the input means four times the work.","revise":"big-o"},{"q":"Which statement about reading a[5000] from an array is true?","options":["It costs about the same as reading a[5]","It is roughly 1,000× slower than a[5]","The array must be sorted first","It scans every element before index 5000"],"answer":"It costs about the same as reading a[5]","why":"Array access is base + index × slot size: one multiplication and one read, whatever the index.","revise":"array-kya"},{"q":"Dynamic array append is amortized O(1). What does a single append cost when the buffer is already full?","options":["O(1)","O(log n)","O(n) to copy the old values","O(n²)"],"answer":"O(n) to copy the old values","why":"A full buffer allocates a bigger block and copies every existing element once. Doubling makes those copies rare, so the average stays O(1).","revise":"dynamic-array"},{"q":"This is a packed array. Inserting a new value at the front costs…","options":["O(1)","O(log n)","O(n), because everything shifts","O(n²)"],"answer":"O(n), because everything shifts","why":"There is no gap at the front, so every existing element moves one slot right.","revise":"array-kya"},{"q":"Big-O notation measures…","options":["Exact seconds on your machine","How the work grows as the input grows","Memory usage only","The number of lines of code"],"answer":"How the work grows as the input grows","why":"Constants and hardware are ignored; the shape of the growth is what matters.","revise":"big-o"},{"q":"For very large n, which function grows the slowest?","options":["O(log n)","O(n)","O(n log n)","O(n²)"],"answer":"O(log n)","why":"Logarithmic growth barely moves when n explodes. O(log n) < O(n) < O(n log n) < O(n²).","revise":"big-o"}]},{"chapter":"Linear Structures","game":"LIFO Rush","tier":"Easy","tagline":"Push, pop, peek — jagah khoye baghair.","pick":5,"seconds":20,"questions":[{"q":"A stack removes which value first?","options":["The newest one","The oldest one","The smallest one","A random one"],"answer":"The newest one","why":"A stack is LIFO — last in, first out. Only the top is reachable.","revise":"stack"},{"q":"This stack holds A, then B. Which value leaves first on a pop?","options":["A","B","Both at once","Neither — a stack cannot pop"],"answer":"B","why":"B was pushed last, so B sits on top. Pop always returns the top value.","revise":"stack"},{"q":"A queue removes which value first?","options":["The oldest one","The newest one","The largest one","The middle one"],"answer":"The oldest one","why":"A queue is FIFO — first in, first out. New values join the back, the front is served.","revise":"queue"},{"q":"Which structure is the natural tool for checking balanced brackets?","options":["Stack","Queue","Heap","Hash table"],"answer":"Stack","why":"Every closing bracket must match the most recently opened one — exactly the last-in, first-out order of a stack.","revise":"stack"},{"q":"Reaching the 500th node of a linked list costs…","options":["O(1)","O(log n)","O(n), because you follow the pointers","O(n²)"],"answer":"O(n), because you follow the pointers","why":"There is no index arithmetic. You start at the head and walk next by next.","revise":"ll-kya"},{"q":"Inserting a new node at the head of a linked list costs…","options":["O(1)","O(log n)","O(n)","O(n²)"],"answer":"O(1)","why":"Point the new node at the old head and move the head pointer. Two writes, no shifting.","revise":"ll-kya"},{"q":"Why use a circular buffer for a queue?","options":["It reuses freed slots without shifting values","It keeps the values sorted","It makes search O(1)","It allows duplicate values"],"answer":"It reuses freed slots without shifting values","why":"The front and back markers wrap around modulo the capacity, so the array never grows and nothing is shifted.","revise":"queue"}]},{"chapter":"Tables & Trees","game":"Bucket & Branch","tier":"Steady","tagline":"Hash karo, balance karo, root tak bubble karo.","pick":6,"seconds":18,"questions":[{"q":"Average-case lookup in a hash table is…","options":["O(1)","O(log n)","O(n)","O(n log n)"],"answer":"O(1)","why":"The hash function jumps straight to a bucket instead of searching through keys.","revise":"hash-kya"},{"q":"Two different keys hash to the same bucket. What is this called?","options":["A collision","An overflow","A rotation","A duplicate"],"answer":"A collision","why":"Collisions are normal. Chaining stores both entries in a list; open addressing probes for another slot.","revise":"hash-kya"},{"q":"A binary search tree’s search is O(log n) on average. What is the worst case?","options":["O(1)","O(log n)","O(n), when the tree becomes a chain","O(n²)"],"answer":"O(n), when the tree becomes a chain","why":"Insert sorted values and every node has one child — the tree degenerates into a linked list.","revise":"bst"},{"q":"An in-order traversal of a binary search tree visits values in…","options":["Sorted order","Reverse order","Level order","Random order"],"answer":"Sorted order","why":"In-order means left subtree, node, right subtree — which is exactly ascending order in a BST.","revise":"bst"},{"q":"The root of a min-heap always holds…","options":["The smallest value","The largest value","The median","The most recently inserted value"],"answer":"The smallest value","why":"Every parent is ≤ its children, so the minimum bubbles all the way to the root.","revise":"heap-kya"},{"q":"Inserting into a binary heap costs…","options":["O(1)","O(log n)","O(n)","O(n log n)"],"answer":"O(log n)","why":"The new value is appended, then bubbles up at most the height of the tree.","revise":"heap-kya"},{"q":"Which statement about hash tables is true?","options":["Their worst case can degrade to O(n)","They guarantee O(1) in every case","Keys must always be integers","They keep keys in sorted order"],"answer":"Their worst case can degrade to O(n)","why":"If many keys collide into one bucket, that bucket becomes a list and lookups slow down.","revise":"hash-kya"}]},{"chapter":"Search & Sort","game":"Half-Split Sprint","tier":"Tricky","tagline":"Maslay ko aadha karo, phir sort kar do.","pick":6,"seconds":16,"questions":[{"q":"Binary search requires the input to be…","options":["Sorted","Unique","All positive numbers","Even in length"],"answer":"Sorted","why":"The comparison with the middle only tells you which half to discard if the values are in order.","revise":"binary-search"},{"q":"Searching 1 billion sorted items with binary search takes about how many checks?","options":["30","1,000","500 million","1 billion"],"answer":"30","why":"Halving 1 billion takes about log₂(10⁹) ≈ 30 steps. That is the whole point.","revise":"binary-search"},{"q":"The target is 10, the middle value is 9. Which part can binary search discard?","options":["The left half, including the middle","The right half","Nothing yet","Both halves"],"answer":"The left half, including the middle","why":"Since 10 > 9, the answer cannot be at the middle or anywhere smaller to its left. Move lo past mid.","revise":"binary-search"},{"q":"Merge sort’s time and extra space are…","options":["O(n log n) time, O(n) space","O(n) time, O(1) space","O(n²) time, O(log n) space","O(log n) time, O(1) space"],"answer":"O(n log n) time, O(n) space","why":"It splits log n levels deep, merging n items per level, and needs a temporary array for merging.","revise":"merge-sort"},{"q":"Quick sort’s worst case is…","options":["O(n log n)","O(n²)","O(n)","O(log n)"],"answer":"O(n²)","why":"A consistently terrible pivot splits off one element at a time, giving n levels of O(n) work.","revise":"quick-sort"},{"q":"Which of these sorts is stable by design?","options":["Merge sort","Quick sort","Heap sort","Selection sort"],"answer":"Merge sort","why":"Merge sort keeps equal elements in their original relative order during the merge.","revise":"merge-sort"},{"q":"Which midpoint formula avoids integer overflow?","options":["lo + (hi − lo) / 2","(lo + hi) / 2","hi / 2","lo * 2"],"answer":"lo + (hi − lo) / 2","why":"Adding lo + hi can overflow a fixed-size integer when both are large. Subtracting first avoids that.","revise":"binary-search"}]},{"chapter":"Graphs","game":"Ring or Dive","tier":"Hard","tagline":"Sahi traversal chuno, ghari chal rahi hai.","pick":6,"seconds":15,"questions":[{"q":"Breadth-first search uses which data structure?","options":["A queue","A stack","A heap","A hash table"],"answer":"A queue","why":"The queue discovers nodes at the back and processes them from the front, which produces layer-by-layer order.","revise":"bfs"},{"q":"Depth-first search uses…","options":["A stack, or the call stack of recursion","A queue","A heap","A sorted array"],"answer":"A stack, or the call stack of recursion","why":"DFS dives into one neighbour and returns only when stuck — the last visited node is the first to resume.","revise":"dfs"},{"q":"On an unweighted graph, BFS finds…","options":["The path with the fewest edges","The cheapest weighted path","The longest path","Every cycle"],"answer":"The path with the fewest edges","why":"BFS reaches nodes in distance order, so the first time it reaches a node is via a shortest path in edges.","revise":"bfs"},{"q":"The time complexity of BFS or DFS on a graph is…","options":["O(V + E)","O(V²)","O(E²)","O(log V)"],"answer":"O(V + E)","why":"Every vertex is visited once and every edge is examined a constant number of times.","revise":"dfs"},{"q":"Which traversal explores this graph in rings — all neighbours first, then their neighbours?","options":["BFS","DFS","Binary search","Merge sort"],"answer":"BFS","why":"BFS grows outward one edge at a time, so it finishes distance 1 before distance 2.","revise":"bfs"},{"q":"DFS is especially useful for…","options":["Cycle detection and topological order","Shortest weighted paths","Range sum queries","Hashing keys"],"answer":"Cycle detection and topological order","why":"DFS finishes a whole subtree before moving on, which exposes back edges and dependency order.","revise":"dfs"},{"q":"BFS memory grows with…","options":["The width of the frontier, up to O(V)","The depth of the graph only","The number of edges only","Nothing — BFS is O(1) space"],"answer":"The width of the frontier, up to O(V)","why":"The queue can hold every node in a layer. On a wide graph that is a lot of nodes.","revise":"bfs"}]},{"chapter":"Dynamic Programming","game":"Memo Maze","tier":"Pro","tagline":"Jo jawab kama liye, unhein dobara use karo.","pick":7,"seconds":14,"questions":[{"q":"Memoization turns naive fib(n) from…","options":["O(2ⁿ) into O(n)","O(n) into O(1)","O(n²) into O(n log n)","O(log n) into O(1)"],"answer":"O(2ⁿ) into O(n)","why":"Each distinct subproblem is computed once and stored, and there are only n of them.","revise":"memoization"},{"q":"A problem is a good fit for dynamic programming when it has overlapping subproblems and…","options":["Optimal substructure","Sorted input","A graph","No recursion"],"answer":"Optimal substructure","why":"The best answer must be buildable from the best answers to smaller subproblems.","revise":"memoization"},{"q":"In the grid-path table, the number of paths to a cell equals…","options":["Paths from above + paths from the left","Paths from above × paths from the left","The larger of the two neighbours","Twice the sum of both neighbours"],"answer":"Paths from above + paths from the left","why":"You can only enter a cell from above or from the left, and those routes are disjoint.","revise":"grid-paths"},{"q":"What is the base-case value for every cell in the first row and first column?","options":["1","0","The row index","2"],"answer":"1","why":"There is exactly one way to reach them: straight along the edge.","revise":"grid-paths"},{"q":"Top-down memoization and bottom-up tabulation…","options":["Compute the same answers, in opposite directions","Always give different answers","Only work for graphs","Both avoid storing results"],"answer":"Compute the same answers, in opposite directions","why":"Memoization solves big problems on demand; tabulation fills small problems first. The table is the same.","revise":"memoization"},{"q":"How many right/down paths lead across a 4×4 grid of cells?","options":["20","16","6","24"],"answer":"20","why":"Six moves are needed in total: three right and three down. C(6,3) = 20.","revise":"grid-paths"},{"q":"If each row only depends on the row above, the table can shrink to…","options":["Two rows","O(1) total cells","A hash table","The full grid is always required"],"answer":"Two rows","why":"Keep the previous row and build the current one. Old rows are never read again.","revise":"grid-paths"}]}];
+/* ===== Visual Algo Lab — kal wala pattern, merged content =====
+   Layout/UI kal wale preview (~/workspace/visual-algo-lab) jaisa:
+   topbar, sidebar, serif hero, dotted stage, chapter cards.
+   Content merged wala: 96 lessons (4 levels) + Algo Arena 6 games.
+   Login nahi — progress isi browser mein (val:done / val:arena). */
+const app = document.getElementById('app');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const I = {
+  logo: '<svg class="mark" viewBox="0 0 32 32" fill="none" aria-hidden="true"><g stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round"><path d="M16 5.5 26 10.5 16 15.5 6 10.5z" fill="currentColor" fill-opacity=".18"/><path d="M6 16.2l10 5 10-5"/><path d="M6 21.6l10 5 10-5"/></g></svg>',
+  menu: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>',
+  search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+  sun: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.2 5.2l1.4 1.4M17.4 17.4l1.4 1.4M18.8 5.2l-1.4 1.4M6.6 17.4l-1.4 1.4"/></svg>',
+  moon: '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.2 8.2 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>',
+  left: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  right: '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+  play: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg>',
+  pause: '<svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor" aria-hidden="true"><path d="M7 4.5h3.5v15H7zM13.5 4.5H17v15h-3.5z"/></svg>',
+  tick: '<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>',
+};
+let done = {}; try { done = JSON.parse(localStorage.getItem('val:done') || '{}'); } catch (e) {}
+const saveDone = () => { try { localStorage.setItem('val:done', JSON.stringify(done)); } catch (e) {} };
+const allLessons = LEVELS.flatMap((lv) => lv.chapters.flatMap((ch, ci) => ch.lessons.map((l, li) => ({ ...l, level: lv, chapter: ch, ci, li }))));
+const totalLessons = allLessons.length;
+const totalChapters = LEVELS.reduce((n, l) => n + l.chapters.length, 0);
+let curLevel = LEVELS[0];
+let cur = null, stepIdx = 0, answers = {}, playTimer = null, arenaTimer = null;
+
+function themeIcon() { return document.documentElement.dataset.theme === 'dark' ? I.sun : I.moon; }
+function setTheme(t) {
+  document.documentElement.dataset.theme = t;
+  try { localStorage.setItem('val:theme', JSON.stringify(t)); } catch (e) {}
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = t === 'dark' ? '#0e0f11' : '#f7f4ee';
+  const btn = document.getElementById('themeBtn'); if (btn) btn.innerHTML = themeIcon();
+}
+function stopTimers() { if (playTimer) clearInterval(playTimer); if (arenaTimer) clearInterval(arenaTimer); playTimer = null; arenaTimer = null; }
+
+function topbarHTML(withMenu) {
+  const n = Object.keys(done).length;
+  const pct = totalLessons ? Math.round((n / totalLessons) * 100) : 0;
+  return '<header class="topbar">'
+    + (withMenu ? '<button class="icon-btn menu-btn" id="menuBtn" aria-label="Show chapters">' + I.menu + '</button>' : '')
+    + '<a class="brand" href="#" id="brandHome">' + I.logo + '<span>Visual Algo Lab</span><small>dekho · samjho · khud karo</small></a>'
+    + '<div class="top-spacer"></div>'
+    + '<div class="top-progress" title="' + n + ' of ' + totalLessons + ' lessons finished"><b>' + n + '</b><span>/ ' + totalLessons + '</span>'
+    + '<span class="bar"><i style="width:' + pct + '%"></i></span></div>'
+    + '<button class="btn game-link" id="arenaTopBtn">Algo Arena</button>'
+    + '<button class="icon-btn" id="themeBtn" aria-label="Toggle light and dark">' + themeIcon() + '</button>'
+    + '</header>';
+}
+function bindChrome() {
+  document.getElementById('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  document.getElementById('brandHome').onclick = (e) => { e.preventDefault(); renderHome(); };
+  document.getElementById('arenaTopBtn').onclick = renderArena;
+  const m = document.getElementById('menuBtn');
+  if (m) m.onclick = () => document.body.classList.toggle('nav-open');
+  const s = document.getElementById('scrim');
+  if (s) s.onclick = () => document.body.classList.remove('nav-open');
+}
+function sidebarHTML(activeId) {
+  let h = '<div class="search">' + I.search + '<input id="search" type="search" placeholder="Lesson dhoondo…" autocomplete="off" aria-label="Find a lesson" /></div>';
+  LEVELS.forEach((lv) => {
+    h += '<div class="nav-level">' + esc(lv.name) + ' <span style="color:var(--ink-3);font-size:12px;font-family:var(--sans)">' + esc(lv.urdu) + '</span></div>';
+    lv.chapters.forEach((ch, ci) => {
+      h += '<div class="nav-group"><div class="nav-chapter"><span class="num">' + String(ci + 1).padStart(2, '0') + '</span><span class="name">' + esc(ch.title) + '</span></div>';
+      ch.lessons.forEach((l, li) => {
+        h += '<a class="nav-lesson' + (l.id === activeId ? ' active' : '') + (done[l.id] ? ' done' : '') + '" href="#" data-nav-lesson="' + l.id + '" data-title="' + esc(l.title.toLowerCase()) + '">'
+          + '<span class="tick">' + I.tick + '</span><span>' + esc(l.title) + '</span><span class="n">' + String(li + 1).padStart(2, '0') + '</span></a>';
+      });
+      h += '</div>';
+    });
+  });
+  h += '<div class="side-foot">' + totalLessons + ' lessons · 4 levels · Algo Arena ke 6 games.<br />Tumhari progress isi browser mein save hoti hai — login nahi chahiye.</div>';
+  return h;
+}
+function bindSidebar() {
+  const input = document.getElementById('search');
+  if (input) input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll('.nav-group').forEach((g) => {
+      let vis = 0;
+      g.querySelectorAll('.nav-lesson').forEach((a) => {
+        const hit = !q || a.dataset.title.includes(q);
+        a.style.display = hit ? '' : 'none'; if (hit) vis++;
+      });
+      g.style.display = vis ? '' : 'none';
+    });
+  });
+  document.querySelectorAll('[data-nav-lesson]').forEach((a) => {
+    a.onclick = (e) => { e.preventDefault(); document.body.classList.remove('nav-open'); openLesson(a.dataset.navLesson); };
+  });
+}
+
+/* ---------- diagram viz (merged wala data, kal wale rang) ---------- */
+function parseViz(spec) {
+  const parts = spec.split('|'); const seg = parts[0].split(':'); const type = seg[0]; const data = seg.slice(1).join(':');
+  const opt = {}; parts.slice(1).forEach((p) => { const i = p.indexOf(':'); opt[p.slice(0, i)] = p.slice(i + 1); });
+  const idx = (k) => (opt[k] ? opt[k].split(',').filter((x) => x !== '').map(Number) : []);
+  return { type, data, hi: idx('hi'), good: idx('good'), bad: idx('bad'), dim: idx('dim'), opt };
+}
+function cls(i, v) { return v.hi.includes(i) ? 'hi' : v.good.includes(i) ? 'good' : v.bad.includes(i) ? 'bad' : v.dim.includes(i) ? 'dim' : ''; }
+function renderViz(spec) {
+  const v = parseViz(spec);
+  if (v.type === 'bars') {
+    const a = v.data.split(',').map(Number), mx = Math.max.apply(null, a.concat([1]));
+    const ptr = {}; (v.opt.ptr || '').split(',').filter(Boolean).forEach((p) => { const s = p.split('='); ptr[s[0]] = s[1]; });
+    return '<div class="viz">' + a.map((x, i) => '<div class="col ' + cls(i, v) + '"><div class="ptr">' + (ptr[i] ? esc(ptr[i]) + ' ↓' : '') + '</div><div class="barv" style="height:' + (36 + (x / mx) * 128) + 'px">' + x + '</div><div class="idx">' + i + '</div></div>').join('') + '</div>';
+  }
+  if (v.type === 'boxes') {
+    return '<div class="boxes">' + v.data.split(';').map((it, i) => {
+      const eq = it.indexOf('='); const lab = eq > 0 ? it.slice(0, eq) : ''; const val = eq > 0 ? it.slice(eq + 1) : it;
+      return '<div class="box ' + cls(i, v) + '">' + (lab ? '<small>' + esc(lab) + '</small>' : '') + '<b>' + esc(val) + '</b></div>';
+    }).join('') + '</div>';
+  }
+  if (v.type === 'stack') {
+    return '<div class="stackwrap"><div class="stackbase"></div>' + v.data.split(',').map((x, i) => '<div class="stackitem ' + cls(i, v) + '">' + esc(x) + '</div>').join('') + '</div>';
+  }
+  if (v.type === 'queue') {
+    const a = v.data.split(',');
+    return '<div class="queuewrap">' + a.map((x, i) => '<div><div class="qitem ' + cls(i, v) + '">' + esc(x) + '</div><div class="qlabel">' + (i === 0 ? 'aage (front)' : i === a.length - 1 ? 'peeche (back)' : '') + '</div></div>').join('<div class="arrow">→</div>') + '</div>';
+  }
+  if (v.type === 'nodes') {
+    return '<div class="boxes">' + v.data.split(',').map((x, i) => '<div class="box ' + cls(i, v) + '"><small>node</small><b>' + esc(x) + '</b></div>').join('<div class="arrow">→</div>') + '<div class="arrow">→</div><div class="box dim"><b>null</b></div></div>';
+  }
+  if (v.type === 'grid') {
+    const m = v.data.match(/^(\d+)x(\d+):(.*)$/); const cols = +m[2];
+    return '<div class="gridviz" style="grid-template-columns:repeat(' + cols + ',54px)">' + m[3].split(',').map((x, i) => '<div class="cell ' + cls(i, v) + '">' + esc(x.trim()) + '</div>').join('') + '</div>';
+  }
+  if (v.type === 'tree') {
+    const a = v.data.split(','); const levels = Math.floor(Math.log2(a.length)) + 1; const H = levels * 66 + 20;
+    const pos = (i) => { const lv = Math.floor(Math.log2(i + 1)); const idx = i - (Math.pow(2, lv) - 1); const cnt = Math.pow(2, lv); return { x: (idx + 0.5) / cnt * 100, y: 34 + lv * 66 }; };
+    let lines = ''; a.forEach((x, i) => { if (!i) return; const p = pos((i - 1) >> 1), c = pos(i); lines += '<line x1="' + p.x + '%" y1="' + p.y + '" x2="' + c.x + '%" y2="' + c.y + '" stroke-width="2"/>'; });
+    return '<div class="treeviz" style="min-height:' + H + 'px"><svg>' + lines + '</svg>' + a.map((x, i) => { const p = pos(i); return '<div class="tnode ' + cls(i, v) + '" style="left:' + p.x + '%;top:' + p.y + 'px">' + esc(x) + '</div>'; }).join('') + '</div>';
+  }
+  if (v.type === 'graph') {
+    const edges = v.data.split(',').map((e) => e.split('-')); const nodes = Array.from(new Set([].concat.apply([], edges)));
+    const hiN = (v.opt.hi || '').split(',').filter(Boolean), goodN = (v.opt.good || '').split(',').filter(Boolean), badN = (v.opt.bad || '').split(',').filter(Boolean);
+    const pos = {}; nodes.forEach((n, i) => { const ang = (i / nodes.length) * Math.PI * 2 - Math.PI / 2; pos[n] = { x: 50 + 38 * Math.cos(ang), y: 105 + 78 * Math.sin(ang) }; });
+    const lines = edges.map((e) => '<line x1="' + pos[e[0]].x + '%" y1="' + pos[e[0]].y + '" x2="' + pos[e[1]].x + '%" y2="' + pos[e[1]].y + '" stroke-width="2.5"/>').join('');
+    return '<div class="treeviz" style="min-height:220px"><svg>' + lines + '</svg>' + nodes.map((n) => '<div class="tnode ' + (hiN.includes(n) ? 'hi' : goodN.includes(n) ? 'good' : badN.includes(n) ? 'bad' : '') + '" style="left:' + pos[n].x + '%;top:' + pos[n].y + 'px">' + esc(n) + '</div>').join('') + '</div>';
+  }
+  if (v.type === 'big') {
+    return '<div class="bigviz"><div class="big">' + esc(v.data) + '</div>' + (v.opt.sub ? '<div class="sub">' + esc(v.opt.sub) + '</div>' : '') + '</div>';
+  }
+  return '<div class="bigviz"><div class="big">' + esc(v.data) + '</div></div>';
+}
+
+/* ---------- home (kal wala hero + chapter cards) ---------- */
+function levelProgress(lv) { const ls = lv.chapters.flatMap((c) => c.lessons); return { d: ls.filter((l) => done[l.id]).length, t: ls.length }; }
+function renderHome() {
+  stopTimers(); cur = null; document.body.classList.remove('nav-open');
+  document.title = 'Visual Algo Lab · Algorithms, dekh kar aur khud kar ke seekho';
+  const n = Object.keys(done).length;
+  const first = allLessons.find((l) => !done[l.id]) || allLessons[0];
+  let h = '<div class="shell">' + topbarHTML(false) + '<main class="home">';
+  h += '<section class="hero"><div>'
+    + '<span class="eyebrow">' + totalLessons + ' lessons · Roman Urdu · account nahi chahiye</span>'
+    + '<h1>Algorithm jo tum <em>dekh</em> bhi sakte ho, aur <em>khud chala</em> bhi sakte ho.</h1>'
+    + '<p>Har lesson ek chhota qadam, hilti hui diagram ke saath, Roman Urdu samjhaya hua. Bilkul basic se ungli pakad kar — Beginner, Standard, Expert, phir Pro. Aur jab samajh aa jaye, Algo Arena mein timer ke saath khud ko aazmao.</p>'
+    + '<div class="hero-actions"><button class="btn primary" id="startBtn">' + (n ? 'Wahin se aage · ' + esc(first.title) : 'Pehle lesson se shuru karo') + ' ' + I.right + '</button>'
+    + '<button class="btn" id="arenaHeroBtn">Algo Arena khelo</button></div>'
+    + '<div class="mini-stats"><div><b>4</b><span>levels</span></div><div><b>' + totalChapters + '</b><span>chapters</span></div>'
+    + '<div><b>' + totalLessons + '</b><span>lessons</span></div><div><b>' + n + '</b><span>mukammal</span></div></div>'
+    + '</div>'
+    + '<div class="hero-stage"><div class="stage"><div class="viz-wrap">' + renderViz('bars:5,2,8,1,4|hi:1,2|good:4') + '</div>'
+    + '<div class="caption">Bubble Sort — bara number aakhir tak</div></div></div>'
+    + '</section>';
+
+  h += '<div class="section-head"><h2>Chaar levels</h2><span>Beginner se Pro tak · tarteeb se chalo</span></div>';
+  h += '<section class="chapter-grid">' + LEVELS.map((lv, i) => {
+    const p = levelProgress(lv); const pct = p.t ? Math.round(p.d / p.t * 100) : 0;
+    return '<button class="chapter-card level-card' + (lv === curLevel ? ' active' : '') + '" data-level="' + lv.id + '">'
+      + '<div class="top"><span class="no">LEVEL ' + String(i + 1).padStart(2, '0') + '</span><span class="count">' + p.t + ' lessons</span></div>'
+      + '<span class="urdu-tag">' + esc(lv.urdu) + '</span><h3>' + esc(lv.name) + '</h3><p>' + esc(lv.desc) + '</p>'
+      + '<div class="lessons">' + lv.chapters.length + ' chapters · ' + p.d + ' mukammal</div>'
+      + '<div class="bar"><i style="width:' + pct + '%"></i></div></button>';
+  }).join('') + '</section>';
+
+  h += '<div class="section-head"><h2>' + esc(curLevel.name) + ' — ' + esc(curLevel.urdu) + '</h2><span>' + esc(curLevel.desc) + '</span></div>';
+  h += '<section class="chapter-grid">' + curLevel.chapters.map((ch, ci) => {
+    const dc = ch.lessons.filter((l) => done[l.id]).length;
+    const pct = ch.lessons.length ? Math.round(dc / ch.lessons.length * 100) : 0;
+    return '<div class="chapter-card"><div class="top"><span class="no">CHAPTER ' + String(ci + 1).padStart(2, '0') + '</span><span class="count">' + ch.lessons.length + ' lessons</span></div>'
+      + '<h3>' + esc(ch.title) + '</h3><p>' + esc(ch.blurb) + '</p>'
+      + '<div class="lessons">' + ch.lessons.map((l, li) =>
+        '<a class="lesson-row" href="#" data-lesson="' + l.id + '"><span class="n">' + String(li + 1).padStart(2, '0') + '</span><span>' + esc(l.title) + '</span>'
+        + (done[l.id] ? '<span class="tick">' + '★'.repeat(done[l.id]) + '</span>' : '')
+        + '<span class="meta">' + l.steps.length + ' qadam</span></a>').join('')
+      + '</div><div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+  }).join('') + '</section>';
+
+  h += '<div class="section-head"><h2>Algo Arena</h2><span>6 games · 42 sawal · timer + 3 dil + streak</span></div>';
+  h += '<section class="chapter-grid">' + ARENA.map((g, i) => {
+    const b = arenaBest[i];
+    return '<button class="chapter-card arena-card" data-arena-card="' + i + '">'
+      + '<div class="top"><span class="no">' + esc(g.game.toUpperCase()) + '</span><span class="count">' + esc(g.tier) + '</span></div>'
+      + '<h3>' + esc(g.chapter) + '</h3><p>' + esc(g.tagline) + '</p>'
+      + '<div class="lessons"><span class="stars">' + '★'.repeat(b ? b.stars : 0) + '☆'.repeat(3 - (b ? b.stars : 0)) + '</span> · '
+      + g.pick + ' sawal · har sawal ' + g.seconds + 's' + (b ? ' · best ' + b.score : '') + '</div></button>';
+  }).join('') + '</section>';
+
+  h += '</main><footer class="footer"><span>Visual Algo Lab · Beginner se Pro tak, ungli pakad kar</span>'
+    + '<span>Login nahi — progress isi phone/browser mein save hoti hai</span></footer></div>';
+  app.innerHTML = h;
+  bindChrome();
+  document.getElementById('startBtn').onclick = () => openLesson(first.id);
+  document.getElementById('arenaHeroBtn').onclick = renderArena;
+  app.querySelectorAll('[data-level]').forEach((b) => { b.onclick = () => { curLevel = LEVELS.find((l) => l.id === b.dataset.level); renderHome(); }; });
+  app.querySelectorAll('[data-lesson]').forEach((a) => { a.onclick = (e) => { e.preventDefault(); openLesson(a.dataset.lesson); }; });
+  app.querySelectorAll('[data-arena-card]').forEach((b) => { b.onclick = () => startArena(+b.dataset.arenaCard); });
+  window.scrollTo({ top: 0 });
+}
+
+/* ---------- lesson (kal wala sidebar + stage + controls) ---------- */
+function openLesson(id) {
+  const l = allLessons.find((x) => x.id === id); if (!l) return;
+  cur = l; curLevel = l.level; stepIdx = 0; answers = {};
+  renderPlayer(); window.scrollTo({ top: 0 });
+}
+function renderPlayer() {
+  stopTimers();
+  const l = cur, step = l.steps[stepIdx];
+  const quizDone = Object.keys(answers).length === l.quiz.length;
+  const score = l.quiz.reduce((n, q, qi) => n + (answers[qi] === q[2] ? 1 : 0), 0);
+  const idx = allLessons.indexOf(l);
+  const prevL = allLessons[idx - 1] || null, nextL = allLessons[idx + 1] || null;
+  document.title = l.title + ' · Visual Algo Lab';
+  let h = '<div class="shell">' + topbarHTML(true)
+    + '<div class="shell-body"><div class="scrim" id="scrim"></div>'
+    + '<aside class="sidebar">' + sidebarHTML(l.id) + '</aside>'
+    + '<main class="main"><article class="lesson">'
+    + '<nav class="crumb"><a href="#" id="crumbHome">Home</a><span class="sep">/</span><span>' + esc(l.level.name) + ' — ' + esc(l.level.urdu) + '</span>'
+    + '<span class="sep">/</span><span>' + esc(l.chapter.title) + '</span><span class="sep">/</span><span>Lesson ' + (l.li + 1) + ' of ' + l.chapter.lessons.length + '</span></nav>'
+    + '<h1>' + esc(l.title) + '</h1><p class="lede">' + esc(l.tag) + '</p>'
+    + '<div class="urdu-box"><b>Roz ki misaal</b><p>' + esc(l.analogy) + '</p></div>'
+    + '<div class="stage"><span class="step-badge">Qadam ' + (stepIdx + 1) + ' / ' + l.steps.length + '</span>'
+    + '<div class="viz-wrap">' + renderViz(step[1]) + '</div>'
+    + '<button class="play-btn" id="playBtn">' + I.play + ' Play</button></div>'
+    + '<p class="step-text">' + step[0] + '</p>'
+    + '<div class="controls"><button class="btn" id="prevBtn" ' + (stepIdx === 0 ? 'disabled' : '') + '>' + I.left + ' Peeche</button>'
+    + '<div class="dots">' + l.steps.map((_, i) => '<button class="' + (i === stepIdx ? 'on' : '') + '" data-step="' + i + '" aria-label="Qadam ' + (i + 1) + '"></button>').join('') + '</div>'
+    + '<button class="btn primary" id="nextBtn" ' + (stepIdx === l.steps.length - 1 ? 'disabled' : '') + '>Agla qadam ' + I.right + '</button></div>';
+
+  h += '<section class="game-card quiz-card"><h2>Khud Karo</h2>'
+    + '<p>Ab tumhari baari — ' + l.quiz.length + ' sawal. Galat ho to wajah bhi milegi, ghabrana nahi.</p>'
+    + l.quiz.map((q, qi) => '<div class="q"><p>' + (qi + 1) + '. ' + esc(q[0]) + '</p><div class="opts">'
+      + q[1].map((o, oi) => {
+        const answered = qi in answers;
+        const klass = answered ? (oi === q[2] ? 'right' : answers[qi] === oi ? 'wrong' : '') : '';
+        return '<button class="opt ' + klass + '" data-q="' + qi + '" data-o="' + oi + '" ' + (answered ? 'disabled' : '') + '>' + esc(o) + '</button>';
+      }).join('')
+      + '</div><div class="why ' + (qi in answers ? 'show' : '') + '">' + (qi in answers ? (answers[qi] === q[2] ? 'Sahi! ' : 'Galat — ') + esc(q[3]) : '') + '</div></div>').join('')
+    + '<div class="result ' + (quizDone ? 'show' : '') + '"><div class="stars">' + '★'.repeat(score) + '☆'.repeat(l.quiz.length - score) + '</div>'
+    + '<p>' + (score === l.quiz.length ? 'Zabardast! Poora sahi — lesson pakka ho gaya.' : score >= Math.ceil(l.quiz.length / 2) ? 'Acha kiya! Galat walon ki wajah parh lo, phir aage barho.' : 'Koi baat nahi — oopar ke qadam dobara dekho, phir koshish karo.') + '</p>'
+    + '<div class="nextrow"><button class="btn" id="retryBtn">Dobara koshish</button>'
+    + (nextL ? '<button class="btn primary" id="nextLessonBtn">Agla lesson: ' + esc(nextL.title) + ' ' + I.right + '</button>' : '<button class="btn primary" id="homeBtn">Levels par wapas</button>')
+    + '</div></div></section>';
+
+  h += '<nav class="lesson-foot">'
+    + (prevL ? '<a href="#" id="prevLesson"><span class="k">Pichla lesson</span><span class="t">' + esc(prevL.title) + '</span></a>' : '<span></span>')
+    + (nextL ? '<a href="#" class="next" id="nextLessonFoot"><span class="k">Agla lesson</span><span class="t">' + esc(nextL.title) + '</span></a>' : '')
+    + '</nav></article></main></div></div>';
+  app.innerHTML = h;
+  bindChrome(); bindSidebar();
+  document.getElementById('crumbHome').onclick = (e) => { e.preventDefault(); renderHome(); };
+  const prev = document.getElementById('prevBtn'), next = document.getElementById('nextBtn');
+  if (prev) prev.onclick = () => { if (stepIdx > 0) { stepIdx--; renderPlayer(); } };
+  if (next) next.onclick = () => { if (stepIdx < l.steps.length - 1) { stepIdx++; renderPlayer(); } };
+  app.querySelectorAll('[data-step]').forEach((d) => { d.onclick = () => { stepIdx = +d.dataset.step; renderPlayer(); }; });
+  const playBtn = document.getElementById('playBtn');
+  playBtn.onclick = () => {
+    if (playTimer) { stopTimers(); playBtn.innerHTML = I.play + ' Play'; playBtn.classList.remove('on'); return; }
+    playBtn.innerHTML = I.pause + ' Pause'; playBtn.classList.add('on');
+    playTimer = setInterval(() => {
+      if (stepIdx < l.steps.length - 1) { stepIdx++; const keep = true; renderPlayer(); if (keep) document.getElementById('playBtn').click(); }
+      else stopTimers();
+    }, 2600);
+  };
+  app.querySelectorAll('.opt').forEach((b) => {
+    b.onclick = () => {
+      answers[+b.dataset.q] = +b.dataset.o;
+      if (Object.keys(answers).length === l.quiz.length) {
+        const sc = l.quiz.reduce((n, q, qi) => n + (answers[qi] === q[2] ? 1 : 0), 0);
+        const stars = Math.max(1, sc);
+        if (!done[l.id] || stars > done[l.id]) { done[l.id] = stars; saveDone(); }
+      }
+      renderPlayer();
+      const g = app.querySelector('.quiz-card'); if (g) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  });
+  const retry = document.getElementById('retryBtn'); if (retry) retry.onclick = () => { answers = {}; renderPlayer(); };
+  const nl = document.getElementById('nextLessonBtn'); if (nl) nl.onclick = () => openLesson(nextL.id);
+  const hb = document.getElementById('homeBtn'); if (hb) hb.onclick = renderHome;
+  const pl = document.getElementById('prevLesson'); if (pl) pl.onclick = (e) => { e.preventDefault(); openLesson(prevL.id); };
+  const nf = document.getElementById('nextLessonFoot'); if (nf) nf.onclick = (e) => { e.preventDefault(); openLesson(nextL.id); };
+}
+document.addEventListener('keydown', (e) => {
+  if (!cur || !document.getElementById('nextBtn')) return;
+  if (e.key === 'ArrowRight' && stepIdx < cur.steps.length - 1) { stepIdx++; renderPlayer(); }
+  if (e.key === 'ArrowLeft' && stepIdx > 0) { stepIdx--; renderPlayer(); }
+});
+
+/* ---------- Algo Arena (kal wala game pattern) ---------- */
+const ARENA_RANKS = [[17, 'Grandmaster'], [14, 'Pro'], [10, 'Strategist'], [6, 'Analyst'], [3, 'Apprentice'], [0, 'Rookie']];
+let arenaBest = {}; try { arenaBest = JSON.parse(localStorage.getItem('val:arena') || '{}'); } catch (e) {}
+const saveArena = () => { try { localStorage.setItem('val:arena', JSON.stringify(arenaBest)); } catch (e) {} };
+const arenaStarsTotal = () => Object.values(arenaBest).reduce((n, b) => n + (b.stars || 0), 0);
+const arenaRank = () => ARENA_RANKS.find((r) => arenaStarsTotal() >= r[0])[1];
+function arenaShell(inner) {
+  return '<div class="shell">' + topbarHTML(false) + '<main class="home">' + inner + '</main>'
+    + '<footer class="footer"><span>Visual Algo Lab · Algo Arena</span><span>Login nahi — stars isi phone/browser mein save hote hain</span></footer></div>';
+}
+function renderArena() {
+  stopTimers(); cur = null; document.body.classList.remove('nav-open');
+  document.title = 'Algo Arena · Visual Algo Lab';
+  let h = '<span class="eyebrow" style="display:inline-flex;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);border-radius:99px;padding:4px 11px">6 games · 42 sawal · account nahi chahiye</span>'
+    + '<h1 class="game-h1">Algo <em>Arena</em> — seekha hai, ab sabit karo.</h1>'
+    + '<p class="game-lede">Har chapter ka apna tez game — timer, 3 dil, streak bonus. Har game par 3 stars tak, kul 18 stars par <b>Grandmaster</b>. Sawal English mein hain (interview wali zuban).</p>'
+    + '<div class="game-score"><div><b>' + arenaStarsTotal() + '/18</b><span>stars</span></div>'
+    + '<div><b>' + arenaRank() + '</b><span>rank</span></div><div><b>42</b><span>sawal bank</span></div></div>'
+    + '<section class="chapter-grid">' + ARENA.map((g, i) => {
+      const b = arenaBest[i];
+      return '<button class="chapter-card arena-card" data-arena="' + i + '">'
+        + '<div class="top"><span class="no">CHAPTER ' + String(i + 1).padStart(2, '0') + ' · ' + esc(g.game.toUpperCase()) + '</span><span class="count">' + esc(g.tier) + '</span></div>'
+        + '<h3>' + esc(g.chapter) + '</h3><p>' + esc(g.tagline) + '</p>'
+        + '<div class="lessons"><span class="stars">' + '★'.repeat(b ? b.stars : 0) + '☆'.repeat(3 - (b ? b.stars : 0)) + '</span> · '
+        + g.pick + ' sawal · har sawal ' + g.seconds + 's' + (b ? ' · best score ' + b.score : ' · abhi nahi khela') + '</div></button>';
+    }).join('') + '</section>'
+    + '<p class="game-foot"><a href="#" id="arenaHomeLink" style="color:var(--accent-ink);font-weight:600">← Levels par wapas</a></p>';
+  app.innerHTML = arenaShell(h);
+  bindChrome();
+  document.getElementById('arenaHomeLink').onclick = (e) => { e.preventDefault(); renderHome(); };
+  app.querySelectorAll('[data-arena]').forEach((b) => { b.onclick = () => startArena(+b.dataset.arena); });
+  window.scrollTo({ top: 0 });
+}
+function startArena(ci) {
+  const g = ARENA[ci];
+  const pool = g.questions.slice().sort(() => Math.random() - 0.5).slice(0, g.pick)
+    .map((q) => ({ ...q, options: q.options.slice().sort(() => Math.random() - 0.5) }));
+  let idx = 0, score = 0, streak = 0, bestStreak = 0, hearts = 3, correct = 0, answered = false, timeLeft = g.seconds;
+  function draw(feedback) {
+    stopTimers();
+    if (idx >= pool.length || hearts <= 0) return finish();
+    const q = pool[idx]; answered = !!feedback;
+    let h = '<p><button class="btn" id="arenaQuit">' + I.left + ' Arena chorro</button></p>'
+      + '<nav class="crumb"><span>Chapter ' + (ci + 1) + '</span><span class="sep">/</span><span>' + esc(g.game) + '</span><span class="sep">/</span><span>' + esc(g.tier) + '</span></nav>'
+      + '<h1 class="game-h1" style="font-size:clamp(28px,4vw,40px)">' + esc(g.chapter) + '</h1>'
+      + '<div class="game-score"><div><b>' + score + '</b><span>score</span></div>'
+      + '<div><b>' + '♥'.repeat(hearts) + '♡'.repeat(3 - hearts) + '</b><span>dil</span></div>'
+      + '<div><b>×' + streak + '</b><span>streak</span></div>'
+      + '<div><b>' + (idx + 1) + '/' + pool.length + '</b><span>sawal</span></div>'
+      + '<div><b id="arenaClock">' + Math.ceil(timeLeft) + 's</b><span>waqt</span></div></div>'
+      + '<div class="timerbar"><i id="arenaBar" style="width:' + (timeLeft / g.seconds * 100) + '%"></i></div>'
+      + '<div class="game-card"><div class="qtext">' + esc(q.q) + '</div>'
+      + q.options.map((o, i) => '<button class="optbtn ' + (feedback ? (o === q.answer ? 'right' : feedback.picked === o ? 'wrong' : '') : '') + '" data-opt="' + i + '" ' + (feedback ? 'disabled' : '') + '><b>' + 'ABCD'[i] + '.</b> ' + esc(o) + '</button>').join('')
+      + (feedback ? '<div class="arena-why"><b>' + (feedback.ok ? 'Sahi jawab!' : 'Ghalat — dil gaya.') + '</b> ' + esc(q.why)
+        + (q.revise ? ' <a href="#" id="arenaRevise" style="color:var(--accent-ink);font-weight:600">Lesson dobara dekho</a>' : '') + '</div>'
+        + '<button class="btn primary" id="arenaNext">' + (idx + 1 >= pool.length || hearts <= 0 ? 'Result dekho' : 'Agla sawal') + ' ' + I.right + '</button>' : '')
+      + '</div>';
+    app.innerHTML = arenaShell(h);
+    bindChrome();
+    document.getElementById('arenaQuit').onclick = renderArena;
+    const rv = document.getElementById('arenaRevise');
+    if (rv) rv.onclick = (e) => { e.preventDefault(); openLesson(q.revise); };
+    const nx = document.getElementById('arenaNext');
+    if (nx) nx.onclick = () => { idx++; timeLeft = g.seconds; draw(null); };
+    app.querySelectorAll('[data-opt]').forEach((b) => { b.onclick = () => answer(q.options[+b.dataset.opt]); });
+    if (!feedback) {
+      arenaTimer = setInterval(() => {
+        timeLeft -= 0.2;
+        const bar = document.getElementById('arenaBar'), clock = document.getElementById('arenaClock');
+        if (bar) bar.style.width = Math.max(0, timeLeft / g.seconds * 100) + '%';
+        if (clock) clock.textContent = Math.ceil(Math.max(0, timeLeft)) + 's';
+        if (timeLeft <= 0) answer(null);
+      }, 200);
+    }
+  }
+  function answer(picked) {
+    if (answered) return; answered = true; stopTimers();
+    const q = pool[idx], ok = picked === q.answer;
+    if (ok) { correct++; streak++; bestStreak = Math.max(bestStreak, streak); score += 100 + Math.round(80 * Math.max(0, timeLeft) / g.seconds) + 20 * (streak - 1); }
+    else { hearts--; streak = 0; }
+    draw({ ok, picked });
+  }
+  function finish() {
+    stopTimers();
+    const ratio = pool.length ? correct / pool.length : 0;
+    const stars = ratio >= 0.9 ? 3 : ratio >= 0.7 ? 2 : ratio >= 0.5 ? 1 : 0;
+    const prev = arenaBest[ci];
+    if (!prev || score > prev.score) arenaBest[ci] = { score, stars: Math.max(stars, prev ? prev.stars : 0), correct, total: pool.length };
+    saveArena();
+    const h = '<span class="eyebrow" style="display:inline-flex;font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent-ink);background:var(--accent-soft);border-radius:99px;padding:4px 11px">' + esc(g.game) + ' · ' + esc(g.chapter) + '</span>'
+      + '<h1 class="game-h1">' + (stars ? 'Shabash!' : 'Koi baat nahi, <em>dobara</em> try karo.') + '</h1>'
+      + '<div class="game-score"><div><b>' + score + '</b><span>score</span></div>'
+      + '<div><b>' + correct + '/' + pool.length + '</b><span>sahi</span></div>'
+      + '<div><b>×' + bestStreak + '</b><span>best streak</span></div>'
+      + '<div><b style="color:var(--accent)">' + '★'.repeat(stars) + '☆'.repeat(3 - stars) + '</b><span>stars</span></div>'
+      + '<div><b>' + arenaRank() + '</b><span>rank · ' + arenaStarsTotal() + '/18</span></div></div>'
+      + '<div class="hero-actions"><button class="btn primary" id="arenaAgain">Dobara khelo</button>'
+      + (ci + 1 < ARENA.length ? '<button class="btn" id="arenaNextCh">Agla chapter ' + I.right + '</button>' : '')
+      + '<button class="btn" id="arenaHomeBtn">Levels par wapas</button></div>';
+    app.innerHTML = arenaShell(h);
+    bindChrome();
+    document.getElementById('arenaAgain').onclick = () => startArena(ci);
+    document.getElementById('arenaHomeBtn').onclick = renderHome;
+    const nc = document.getElementById('arenaNextCh'); if (nc) nc.onclick = () => startArena(ci + 1);
+    window.scrollTo({ top: 0 });
+  }
+  draw(null); window.scrollTo({ top: 0 });
+}
+
+renderHome();
+
+</script>
+</body>
+</html>
